@@ -426,9 +426,6 @@
                             <a href="{{ route('admin.foodAdvance.create') }}" class="quick-btn">
                                 <i class="fas fa-hand-holding-usd text-warning"></i> Food Advance
                             </a>
-                            <a href="{{ route('admin.total.summary') }}" class="quick-btn">
-                                <i class="fas fa-chart-pie text-primary"></i> Full Summary
-                            </a>
                         </div>
                     </div>
                     <div class="col-lg-5 col-md-12 text-lg-right mt-3 mt-lg-0">
