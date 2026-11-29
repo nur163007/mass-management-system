@@ -448,7 +448,13 @@
                                                 <span class="toggle-label toggle-label-off">OFF</span>
                                             </label>
                                         </td>
-                                        <td class="text-center text-nowrap" style="width: 110px">
+                                        <td class="text-center text-nowrap" style="width: 150px">
+                                            @if ($details->status == 0 && in_array(session('role'), [1, 2]))
+                                                <button type="button" class="btn btn-outline-success mld-action-btn mr-1 approve-meal-btn"
+                                                    data-id="{{ $details->id }}" title="Approve This Meal">
+                                                    <i class="fas fa-check-circle"></i>
+                                                </button>
+                                            @endif
                                             <a href="{{ route('admin.editMeal', $details->id) }}"
                                                 class="btn btn-outline-info mld-action-btn mr-1" title="Edit Meal">
                                                 <i class="fas fa-pencil-alt"></i>
@@ -484,6 +490,38 @@
         });
 
         $(document).ready(function() {
+            // Line-item-wise approve (Super Admin / Manager)
+            $('body').on('click', '.approve-meal-btn', function(e) {
+                e.preventDefault();
+                var id = $(this).attr('data-id');
+                var $btn = $(this);
+
+                Swal.fire({
+                    title: 'Approve this meal?',
+                    text: 'This line item will be marked approved.',
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonColor: '#3085d6',
+                    cancelButtonColor: '#d33',
+                    confirmButtonText: 'Yes, approve it!',
+                    cancelButtonText: 'Cancel'
+                }).then((result) => {
+                    if (result.isConfirmed || result.value === true) {
+                        $.ajax({
+                            url: "{{ url('meal/mealStatus') }}/" + id + '/1',
+                            method: 'get',
+                            success: function() {
+                                Toast.fire({ type: 'success', title: 'Meal approved.' });
+                                setTimeout(function() { window.location.reload(); }, 600);
+                            },
+                            error: function() {
+                                Toast.fire({ type: 'error', title: 'Failed to approve meal.' });
+                            }
+                        });
+                    }
+                });
+            });
+
             $('body').on('change', '#mealStatus', function() {
                 var id = $(this).attr('data-id');
                 var $checkbox = $(this);

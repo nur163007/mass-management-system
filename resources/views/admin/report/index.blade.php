@@ -210,7 +210,7 @@
                                         @php
                                             $displayMonth = $monthMap[$meal->month] ?? $meal->month;
                                         @endphp
-                                        <option value="{{ $displayMonth }}">{{ $displayMonth }}</option>
+                                        <option value="{{ $displayMonth }}" {{ (($selectedMonth ?? '') === $displayMonth || ($month ?? '') === $displayMonth) ? 'selected' : '' }}>{{ $displayMonth }}</option>
                                     @endforeach
                                 </select>
                             </div>
@@ -219,14 +219,14 @@
                                 <label for="from_date" class="rp-label">
                                     <i class="fas fa-calendar-day text-success"></i> From Date <span class="text-danger">*</span>
                                 </label>
-                                <input type="date" required name="from_date" id="from_date" class="form-control rp-input">
+                                <input type="date" required name="from_date" id="from_date" class="form-control rp-input" value="{{ $fromDate ?? \Carbon\Carbon::now()->startOfMonth()->format('Y-m-d') }}">
                             </div>
 
                             <div class="form-group col-md-4 mb-0">
                                 <label for="to_date" class="rp-label">
                                     <i class="fas fa-calendar-day text-warning"></i> To Date <span class="text-danger">*</span>
                                 </label>
-                                <input type="date" required id="to_date" class="form-control rp-input" name="to_date">
+                                <input type="date" required id="to_date" class="form-control rp-input" name="to_date" value="{{ $toDate ?? \Carbon\Carbon::now()->endOfMonth()->format('Y-m-d') }}">
                             </div>
                         </div>
                     </div>
@@ -293,6 +293,9 @@
             $('#month').on('change select2:select', function() {
                 setDatesForMonth($(this).val());
             });
+
+            // Prefill current month + range on load
+            setDatesForMonth('{{ $selectedMonth ?? $currentMonth ?? '' }}');
 
             $('#downloadExcelBtn').on('click', function() {
                 var fromDate = $('#from_date').val();

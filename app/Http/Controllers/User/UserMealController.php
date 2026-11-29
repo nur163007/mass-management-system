@@ -16,7 +16,8 @@ class UserMealController extends Controller
             'January', 'February', 'March', 'April', 'May', 'June',
             'July', 'August', 'September', 'October', 'November', 'December'
         ];
-        $month = $request->input('month');
+        // Default to the current month when nothing is selected; allow an explicit "All Months" (empty) choice.
+        $month = $request->has('month') ? $request->input('month') : date('F');
         if (!in_array($month, $months, true)) {
             $month = null;
         }

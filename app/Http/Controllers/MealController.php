@@ -82,11 +82,16 @@ class MealController extends Controller
             return app(\App\Http\Controllers\User\UserMealController::class)->index($request);
         }
 
-        $month = $request->input('month');
         $months = [
             'January', 'February', 'March', 'April', 'May', 'June',
             'July', 'August', 'September', 'October', 'November', 'December'
         ];
+
+        // Default to the current month when nothing is selected; allow an explicit "All Months" (empty) choice.
+        $month = $request->has('month') ? $request->input('month') : date('F');
+        if (!in_array($month, $months, true)) {
+            $month = '';
+        }
 
         // Exclude Super Admin (role_id = 1) and show pending and approved separately.
         $sql = "
@@ -99,7 +104,7 @@ class MealController extends Controller
         ";
         $bindings = [];
 
-        if (!empty($month) && in_array($month, $months, true)) {
+        if (!empty($month)) {
             $sql .= " AND (meals.month = ? OR DATE_FORMAT(meals.date, '%M') = ?)";
             $bindings[] = $month;
             $bindings[] = $month;
@@ -141,9 +146,13 @@ class MealController extends Controller
     }
 
     public function mealStatus($id, $status){
-        // dd($id);
+        // Only Super Admin (1) / Manager (2) may change approval status
+        if (!in_array(session('role'), [1, 2])) {
+            return response()->json(['message'=> 'Only Super Admin or Manager can update meal status'], 403);
+        }
+
         $active = Meal::findOrFail($id);
-        $active->status= $status; 
+        $active->status= $status;
 
         if($active->save()){
             return response()->json(['message'=> 'Success']);

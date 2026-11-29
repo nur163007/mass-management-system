@@ -507,28 +507,29 @@
 
                 <!-- 3. Meal Rate -->
                 <div class="col-xl-3 col-lg-4 col-md-6 col-12 mb-4">
-                    <div class="m-card theme-amber">
-                        <div>
-                            <div class="m-header">
-                                <div>
-                                    <div class="m-title">Meal Rate</div>
-                                    <div class="m-value">Tk. {{ number_format($meal_rate, 2) }}</div>
-                                </div>
-                                <div class="m-icon-wrap">
-                                    <i class="fas fa-chart-line"></i>
+                    <a href="{{ route('admin.total.report') }}" class="d-block h-100 text-decoration-none">
+                        <div class="m-card theme-amber h-100">
+                            <div>
+                                <div class="m-header">
+                                    <div>
+                                        <div class="m-title">Meal Rate</div>
+                                        <div class="m-value">Tk. {{ number_format($meal_rate, 2) }}</div>
+                                    </div>
+                                    <div class="m-icon-wrap">
+                                        <i class="fas fa-chart-line"></i>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
-                        <div class="m-footer">
-                            <span class="m-footer-badge">
-                                <i class="far fa-calendar-alt text-primary mr-1"></i>{{ $currentMonth ?? date('F') }}
-                            </span>
-                            <a href="{{ route('admin.view.meal') }}" class="m-footer-link">
-                                <a href="{{ route('admin.total.summary') }}" class="m-footer-link">
+                            <div class="m-footer">
+                                <span class="m-footer-badge">
+                                    <i class="far fa-calendar-alt text-primary mr-1"></i>{{ $currentMonth ?? date('F') }}
+                                </span>
+                                <span class="m-footer-link">
                                     Calculations <i class="fas fa-arrow-right"></i>
-                                </a>
+                                </span>
+                            </div>
                         </div>
-                    </div>
+                    </a>
                 </div>
 
                 <!-- 4. Total Payment -->

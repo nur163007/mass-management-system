@@ -77,12 +77,19 @@ class SmartAnalyticsService
             $fund += $pay->payment_amount;
         }
         
-        $expanses = DB::select("SELECT total_amount from expanses where status ='1' and (month = ? OR month = ?)", [$monthFull, $monthAbbr]);
+        // Only approved expanses, excluding Super Admin (role_id = 1), for an accurate meal rate
+        $expanses = DB::select(
+            "SELECT expanses.total_amount FROM expanses
+             INNER JOIN members ON expanses.member_id = members.id
+             WHERE expanses.status = '1' AND members.role_id != 1 AND (expanses.month = ? OR expanses.month = ?)",
+            [$monthFull, $monthAbbr]
+        );
         $all_ex = 0;
         foreach($expanses as $exp) {
             $all_ex += $exp->total_amount;
         }
-        
+
+        // Meal Rate = Total Bazar Cost / Total Meal Count (no integer rounding)
         $meal_rate = $total_meal > 0 ? ($all_ex / $total_meal) : 0;
 
         // Food collection for food advance / meal expanse payments
@@ -164,7 +171,7 @@ class SmartAnalyticsService
             'fund' => $fund,
             'food_fund' => $foodCollection,
             'expense' => $all_ex,
-            'meal_rate' => AmountHelper::roundAmount($meal_rate),
+            'meal_rate' => round($meal_rate, 2),
             'cash' => $cash,
             'remaining' => AmountHelper::roundAmount($remaining),
             'members' => $members[0]->total_member ?? 0,

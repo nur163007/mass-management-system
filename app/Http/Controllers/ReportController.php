@@ -11,13 +11,37 @@ use Barryvdh\DomPDF\Facade\Pdf as PDF;
 
 class ReportController extends Controller
 {
-    public function report(){
+    public function report(Request $request = null){
+        $request = $request ?: request();
         $meals = DB::table('meals')
             ->select('meals.*')
             ->groupBy('month')
             ->orderByRaw("FIELD(month, 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December')")
             ->get();
-        return view('admin.report.index',compact('meals'));
+
+        $months = ['January', 'February', 'March', 'April', 'May', 'June',
+            'July', 'August', 'September', 'October', 'November', 'December'];
+
+        // Default to the current month selected + current-month date range when opened (e.g. from the dashboard meal rate card).
+        $currentMonth = date('F');
+        $month = $request->has('month') ? $request->input('month') : $currentMonth;
+        if (!in_array($month, $months, true)) {
+            $month = '';
+        }
+
+        $selectedMonth = $month ?: $currentMonth;
+
+        // Ensure the current month is selectable even if it has no records yet.
+        if (!$meals->contains('month', $selectedMonth)) {
+            $meals = $meals->concat([(object) ['month' => $selectedMonth]])
+                ->sortBy(function ($m) { return array_search($m->month, $months); })
+                ->values();
+        }
+
+        $fromDate = $request->input('from_date', date('Y-m-01'));
+        $toDate = $request->input('to_date', date('Y-m-t'));
+
+        return view('admin.report.index', compact('meals', 'months', 'month', 'selectedMonth', 'currentMonth', 'fromDate', 'toDate'));
     }
 
     public function index(){
