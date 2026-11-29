@@ -192,8 +192,15 @@
         $expanseCollection = collect($expanse ?? []);
         $totalExpanses = $expanseCollection->count();
         $totalAmount = $expanseCollection->sum('total');
-        $approvedAmount = $expanseCollection->where('status', '!=', 0)->sum('total');
-        $pendingCount = $expanseCollection->where('status', 0)->count();
+
+        $approvedCollection = $expanseCollection->where('status', '!=', 0);
+        $pendingCollection = $expanseCollection->where('status', 0);
+
+        $approvedEntries = $approvedCollection->count();
+        $pendingEntries = $pendingCollection->count();
+        $approvedAmount = $approvedCollection->sum('total');
+        $pendingAmount = $pendingCollection->sum('total');
+
         $monthLabel = !empty($month) ? $month : 'All Months';
     @endphp
 
@@ -210,9 +217,7 @@
                     <a href="{{ route('user.add.expanse') }}" class="hero-action-btn">
                         <i class="fas fa-plus-circle"></i> Add Expanse
                     </a>
-                    <a href="{{ route('user.pending.expanse') }}" class="hero-action-btn">
-                        <i class="far fa-clock"></i> Pending Expanse
-                    </a>
+
                 </div>
             </div>
 
@@ -242,13 +247,25 @@
                 <div class="col-md-4 col-sm-12">
                     <div class="kpi-card d-flex align-items-center justify-content-between">
                         <div>
-                            <div class="kpi-label">Approved / Pending</div>
-                            <h3 class="kpi-value">{{ number_format($approvedAmount, 2) }} ৳
-                                <small class="text-muted" style="font-size: 0.78rem;">({{ $pendingCount }} pending)</small>
+                            <div class="kpi-label">Approved</div>
+                            <h3 class="kpi-value text-success">{{ number_format($approvedAmount, 2) }} ৳
                             </h3>
+                            <div style="font-size: 0.8rem; color: #64748b; margin-top: 2px;">{{ $approvedEntries }} approved entries</div>
+                        </div>
+                        <div class="kpi-icon" style="background: #dcfce7; color: #16a34a;">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 col-sm-12 mt-3 mt-md-0">
+                    <div class="kpi-card d-flex align-items-center justify-content-between">
+                        <div>
+                            <div class="kpi-label">Pending</div>
+                            <h3 class="kpi-value text-warning">{{ number_format($pendingAmount, 2) }} ৳</h3>
+                            <div style="font-size: 0.8rem; color: #64748b; margin-top: 2px;">{{ $pendingEntries }} pending entries</div>
                         </div>
                         <div class="kpi-icon" style="background: #fef3c7; color: #d97706;">
-                            <i class="fas fa-check-double"></i>
+                            <i class="fas fa-clock"></i>
                         </div>
                     </div>
                 </div>
@@ -279,8 +296,7 @@
                                 <tr>
                                     <th>Sl No</th>
                                     <th>Total Amount</th>
-                                    <th>Date</th>
-                                    <th>Status</th>
+                                    <th>Month</th>
                                     <th class="text-center">Action</th>
                                 </tr>
                             </thead>
@@ -289,31 +305,16 @@
                                     <tr>
                                         <td class="font-weight-bold text-muted">{{ $loop->iteration }}</td>
                                         <td class="font-weight-bold text-dark">{{ number_format($item->total, 2) }} ৳</td>
-                                        <td>{{ \Carbon\Carbon::parse($item->date)->format('d M, Y') }}</td>
                                         <td>
-                                            @if ($item->status == 0)
-                                                <span class="status-pill status-pending">
-                                                    <i class="fas fa-clock"></i> Pending
-                                                </span>
-                                            @else
-                                                <span class="status-pill status-approved">
-                                                    <i class="fas fa-check-circle"></i> Approved
-                                                </span>
-                                            @endif
+                                            <span class="status-pill" style="background: #eff6ff; color: #1d4ed8;">
+                                                <i class="far fa-calendar-alt"></i> {{ $item->month }}
+                                            </span>
                                         </td>
                                         <td class="text-center">
-                                            <div class="d-inline-flex align-items-center" style="gap: 6px;">
-                                                @if ($item->status == 0 && !empty($item->first_detail_id))
-                                                    <a href="{{ route('user.edit.expanse', $item->first_detail_id) }}"
-                                                        class="action-icon-btn action-edit-btn" title="Edit Pending Expanse">
-                                                        <i class="fas fa-edit"></i>
-                                                    </a>
-                                                @endif
-                                                <a href="{{ route('user.details.expanse', [$item->invoice_no, $item->id]) }}"
-                                                    class="action-icon-btn" title="View Details">
-                                                    <i class="fas fa-eye"></i>
-                                                </a>
-                                            </div>
+                                            <a href="{{ route('user.details.expanse', [$item->invoice_no, $item->member_id ?? $item->id]) }}"
+                                                class="action-icon-btn" title="View Details">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
                                         </td>
                                     </tr>
                                 @endforeach

@@ -11,7 +11,9 @@
              <a class="nav-link d-flex align-items-center" data-toggle="dropdown" href="#" role="button"
                  aria-label="Profile menu">
                  <img src="<?php echo e(asset('uploads/members/profile/' . session()->get('profile'))); ?>"
-                     class="img-circle elevation-2" style="height:38px;width:38px; object-fit: cover;" alt="User Image">
+                     class="img-circle elevation-2" style="height:38px;width:38px; object-fit: cover;"
+                     onerror="this.onerror=null;this.src='<?php echo e(asset('assets/admin/dist/img/avatar5.png')); ?>'"
+                     alt="User Image">
                  <span class="d-none d-md-inline ml-2 text-truncate"
                      style="max-width: 140px;"><?php echo e(session()->get('member_name')); ?></span>
                  <i class="fas fa-angle-down text-info ml-1"></i>
@@ -28,4 +30,4 @@
          </li>
      </ul>
  </nav>
-<?php /**PATH C:\Users\hp\Herd\mass-management-system\resources\views/userpanel/includes/header.blade.php ENDPATH**/ ?>
+<?php /**PATH C:\Users\hp\Herd\mass-management-system\resources\views/admin/includes/header.blade.php ENDPATH**/ ?>

@@ -17,7 +17,7 @@ class UserExpanseController extends Controller
     	$id = session()->get('member_id');
         $month = $request ? $request->input('month') : null;
 
-        $query = "SELECT m.id,SUM(expanses.total_amount) as total, expanses.date,expanses.status,expanses.invoice_no, expanses.id as expanse_id,
+        $query = "SELECT m.id,SUM(expanses.total_amount) as total, expanses.date,expanses.month,expanses.status,expanses.invoice_no, expanses.id as expanse_id, expanses.member_id,
                 (SELECT id FROM expanse_details WHERE invoice_no = expanses.invoice_no LIMIT 1) as first_detail_id
 	        FROM members m
 	        INNER JOIN expanses ON m.id = expanses.member_id where m.id = '$id'";
@@ -27,7 +27,9 @@ class UserExpanseController extends Controller
             $query .= " AND (expanses.month = $escapedMonth OR DATE_FORMAT(expanses.date, '%M') = $escapedMonth)";
         }
 
-        $query .= " GROUP BY expanses.date, expanses.invoice_no, expanses.status, expanses.id ORDER BY expanses.date DESC";
+        // Show month, grouped: order rows by calendar month, then newest first within the month.
+        $query .= " GROUP BY expanses.month, expanses.date, expanses.invoice_no, expanses.status, expanses.id"
+            . " ORDER BY FIELD(expanses.month, 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'), expanses.date DESC";
 
         $expanse = DB::select($query);
 

@@ -195,9 +195,7 @@
                     <a href="{{ route('user.viewExpanse') }}" class="hero-action-btn">
                         <i class="fas fa-list"></i> All Expanse
                     </a>
-                    <a href="{{ route('user.pending.expanse') }}" class="hero-action-btn">
-                        <i class="far fa-clock"></i> Pending Expanse
-                    </a>
+
                 </div>
             </div>
 
@@ -209,17 +207,20 @@
                         <h3 class="modern-card-title">
                             <i class="fas fa-user-circle text-primary"></i> Member & Invoice Summary
                         </h3>
-                        @if (isset($expanse_status))
-                            @if ($expanse_status->status == 0)
-                                <span class="status-pill status-pending">
-                                    <i class="fas fa-clock"></i> Pending Approval
-                                </span>
-                            @else
-                                <span class="status-pill status-approved">
-                                    <i class="fas fa-check-circle"></i> Approved
-                                </span>
+                        <div class="d-inline-flex align-items-center flex-wrap" style="gap: 8px;">
+                            @if (isset($expanse_status))
+                                @if ($expanse_status->status == 0)
+                                    <span class="status-pill status-pending">
+                                        <i class="fas fa-clock"></i> Pending Approval
+                                    </span>
+                                @else
+                                    <span class="status-pill status-approved">
+                                        <i class="fas fa-check-circle"></i> Approved
+                                    </span>
+                                @endif
                             @endif
-                        @endif
+
+                        </div>
                     </div>
 
                     <div class="card-body p-4">
@@ -304,6 +305,9 @@
                                     <th>Description / Unit</th>
                                     <th>Weight</th>
                                     <th>Amount</th>
+                                    @if (isset($expanse_status) && $expanse_status->status == 0)
+                                        <th class="text-center">Action</th>
+                                    @endif
                                 </tr>
                             </thead>
                             <tbody id="tbody">
@@ -314,6 +318,14 @@
                                         <td>{{ $details->item_description ?? 'N/A' }}</td>
                                         <td>{{ $details->weight ?: '—' }}</td>
                                         <td class="font-weight-bold text-success">{{ number_format($details->amount, 2) }} ৳</td>
+                                        @if (isset($expanse_status) && $expanse_status->status == 0)
+                                            <td class="text-center">
+                                                <a href="{{ route('user.edit.expanse', $details->id) }}"
+                                                    class="action-icon-btn" title="Edit This Line Item">
+                                                    <i class="fas fa-edit"></i>
+                                                </a>
+                                            </td>
+                                        @endif
                                     </tr>
                                 @endforeach
                             </tbody>

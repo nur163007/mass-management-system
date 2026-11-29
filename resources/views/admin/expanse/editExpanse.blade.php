@@ -84,6 +84,8 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
         }
 
         .ee-panel-title {
@@ -148,6 +150,32 @@
             right: 10px !important;
         }
 
+        .item-row-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 16px 16px 6px;
+            margin-bottom: 14px;
+        }
+
+        .row-action-btn {
+            height: 44px;
+            width: 44px;
+            border-radius: 10px;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.05rem;
+            cursor: pointer;
+            transition: var(--ee-transition);
+        }
+
+        .row-add-btn { background: #0284c7; color: #fff; }
+        .row-add-btn:hover { background: #0369a1; transform: translateY(-1px); }
+        .row-remove-btn { background: #fee2e2; color: #dc2626; }
+        .row-remove-btn:hover { background: #fecaca; color: #b91c1c; }
+
         .ee-panel-footer {
             padding: 18px 24px;
             background: #f8fafc;
@@ -203,6 +231,11 @@
 @endsection
 
 @section('main-content')
+    @php
+        $rows = isset($invoiceDetails) && count($invoiceDetails) > 0 ? collect($invoiceDetails) : collect([$expanses]);
+        $initialTotal = $rows->sum('amount');
+    @endphp
+
     <section class="content">
         <div class="container-fluid">
 
@@ -231,9 +264,14 @@
                     <h5 class="ee-panel-title">
                         <i class="fas fa-utensils text-primary"></i> Expanse Item Details
                     </h5>
-                    <span class="badge badge-light border text-muted px-3 py-1" style="border-radius: 50px;">
-                        {{ $expanses->full_name }}
-                    </span>
+                    <div class="d-flex align-items-center" style="gap: 8px;">
+                        <span class="badge badge-light border text-muted px-3 py-1" style="border-radius: 50px;">
+                            {{ $expanses->full_name }}
+                        </span>
+                        <span class="badge badge-light border text-success px-3 py-1" style="border-radius: 50px;">
+                            Total: Tk. <span id="live-total-amount">{{ number_format((float) $initialTotal, 2) }}</span>
+                        </span>
+                    </div>
                 </div>
 
                 <form method="POST" enctype="multipart/form-data" id="form">
@@ -241,25 +279,8 @@
                     <input type="hidden" value="{{ $expanses->id }}" id="exDetailID" name="exDetailID">
 
                     <div class="ee-panel-body">
-                        <div class="row">
-                            <div class="form-group col-md-6 mb-4">
-                                <label for="item_name_id" class="ee-label">
-                                    <i class="fas fa-tag text-primary"></i> Item Name
-                                </label>
-                                <select id="item_name_id" class="custom-select select2bs4" name="item_name_id">
-                                    <option value="">----select item name----</option>
-                                    @foreach ($items as $item)
-                                        <option value="{{ $item->id }}" {{ $item->id == $expanses->item_name_id ? 'selected' : '' }}>
-                                            {{ $item->item_name }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                                @if ($errors->has('item_name_id'))
-                                    <small class="text-danger font-weight-bold d-block mt-1">{{ $errors->first('item_name_id') }}</small>
-                                @endif
-                            </div>
-
-                            <div class="form-group col-md-6 mb-4">
+                        <div class="row mb-3">
+                            <div class="form-group col-md-6 mb-2">
                                 <label for="date" class="ee-label">
                                     <i class="fas fa-calendar-alt text-warning"></i> Date
                                 </label>
@@ -268,26 +289,72 @@
                                     <small class="text-danger font-weight-bold d-block mt-1">{{ $errors->first('date') }}</small>
                                 @endif
                             </div>
+                        </div>
 
-                            <div class="form-group col-md-6 mb-2">
-                                <label for="weight" class="ee-label">
-                                    <i class="fas fa-weight text-info"></i> Weight
-                                </label>
-                                <input class="form-control ee-input" type="text" id="weight" name="weight" value="{{ $expanses->weight }}">
-                                @if ($errors->has('weight'))
-                                    <small class="text-danger font-weight-bold d-block mt-1">{{ $errors->first('weight') }}</small>
-                                @endif
-                            </div>
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <span class="ee-label mb-0"><i class="fas fa-boxes text-info"></i> Expanse Items</span>
+                            <small class="text-muted">Add more items or remove extra rows.</small>
+                        </div>
 
-                            <div class="form-group col-md-6 mb-2">
-                                <label for="amount" class="ee-label">
-                                    <i class="fas fa-money-bill-wave text-success"></i> Price (Tk.)
-                                </label>
-                                <input class="form-control ee-input" type="number" step="any" min="0" id="amount" name="amount" value="{{ $expanses->amount }}">
-                                @if ($errors->has('amount'))
-                                    <small class="text-danger font-weight-bold d-block mt-1">{{ $errors->first('amount') }}</small>
-                                @endif
-                            </div>
+                        <div id="voucher_details">
+                            @foreach ($rows as $idx => $row)
+                                @php
+                                    $rowNum = $idx + 1;
+                                    $rawUnit = $row->unit ?? '';
+                                    $rawWeight = trim((string) ($row->weight ?? ''));
+                                    $numericWeight = $rawWeight;
+                                    if ($rawWeight !== '' && preg_match('/^([0-9]+(?:\.[0-9]+)?)\s*(.*)$/', $rawWeight, $m)) {
+                                        $numericWeight = $m[1];
+                                        if ($rawUnit === '' && !empty(trim($m[2]))) {
+                                            $rawUnit = trim($m[2]);
+                                        }
+                                    }
+                                @endphp
+                                <div class="item-row-card" id="row_{{ $rowNum }}">
+                                    <div class="row align-items-end">
+                                        <div class="form-group col-md-4">
+                                            <label class="ee-label">Item Name <span class="text-danger">*</span></label>
+                                            <select class="custom-select select2bs4 item-select" name="item_name_id[]" autocomplete="off" required>
+                                                <option value="">----select item name----</option>
+                                                @foreach ($items as $item)
+                                                    <option value="{{ $item->id }}"
+                                                        data-unit="{{ $item->unit ?? (strlen($item->item_description) <= 20 ? $item->item_description : '') }}"
+                                                        {{ $item->id == $row->item_name_id ? 'selected' : '' }}>
+                                                        {{ $item->item_name }}
+                                                    </option>
+                                                @endforeach
+                                            </select>
+                                        </div>
+
+                                        <div class="form-group col-md-2">
+                                            <label class="ee-label">Unit</label>
+                                            <input class="form-control ee-input unit-input" type="text" name="unit[]" value="{{ $rawUnit }}" placeholder="kg, pcs..." autocomplete="off">
+                                        </div>
+
+                                        <div class="form-group col-md-2">
+                                            <label class="ee-label">Weight</label>
+                                            <input class="form-control ee-input weight-input" type="text" inputmode="decimal" name="weight[]" value="{{ $numericWeight }}" placeholder="e.g. 1.5" autocomplete="off">
+                                        </div>
+
+                                        <div class="form-group col-md-3 col-10">
+                                            <label class="ee-label">Price (Tk.) <span class="text-danger">*</span></label>
+                                            <input class="form-control ee-input amount-input" type="number" step="any" min="0" name="amount[]" value="{{ $row->amount }}" placeholder="Enter Price" autocomplete="off" required>
+                                        </div>
+
+                                        <div class="form-group col-md-1 col-2 text-right">
+                                            @if ($loop->first)
+                                                <button type="button" class="row-action-btn row-add-btn" id="addButton" title="Add More Item">
+                                                    <i class="fas fa-plus"></i>
+                                                </button>
+                                            @else
+                                                <button type="button" class="row-action-btn row-remove-btn btn_remove" id="{{ $rowNum }}" title="Remove Item">
+                                                    <i class="far fa-trash-alt"></i>
+                                                </button>
+                                            @endif
+                                        </div>
+                                    </div>
+                                </div>
+                            @endforeach
                         </div>
                     </div>
 
@@ -296,7 +363,7 @@
                             <i class="fas fa-times"></i> Cancel
                         </a>
                         <button type="submit" id="submit" name="submit" class="ee-submit-btn">
-                            <i class="fas fa-save"></i> Update Item
+                            <i class="fas fa-save"></i> Update
                         </button>
                     </div>
                 </form>
@@ -308,10 +375,6 @@
 
 @section('custom_js')
     <script>
-        $('.select2bs4').select2({
-            theme: 'bootstrap4'
-        });
-
         const Toast = Swal.mixin({
             toast: true,
             position: 'top-end',
@@ -321,35 +384,83 @@
         });
 
         $.ajaxSetup({
-            headers: {
-                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-            }
+            headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') }
         });
 
+        function initializeItemSelect2(selector) {
+            if ($(selector).hasClass('select2-hidden-accessible')) {
+                $(selector).select2('destroy');
+            }
+            $(selector).select2({ theme: 'bootstrap4', placeholder: '----select item name----', allowClear: true });
+        }
+
+        function updateLiveTotal() {
+            var total = 0;
+            $('input[name="amount[]"]').each(function() {
+                var val = parseFloat($(this).val());
+                if (!isNaN(val) && val > 0) { total += val; }
+            });
+            $('#live-total-amount').text(total.toFixed(2));
+        }
+
         $(document).ready(function() {
-            $(document).on('input', '#weight', function() {
+            $('select.item-select').each(function() { initializeItemSelect2(this); });
+
+            $(document).on('input change', 'input[name="amount[]"]', updateLiveTotal);
+
+            // Keep weight numeric with at most one dot.
+            $(document).on('input', '.weight-input', function() {
                 var val = $(this).val();
                 var clean = val.replace(/[^0-9.]/g, '');
                 var parts = clean.split('.');
-                if (parts.length > 2) {
-                    clean = parts[0] + '.' + parts.slice(1).join('');
-                }
-                if (val !== clean) {
-                    $(this).val(clean);
-                }
+                if (parts.length > 2) { clean = parts[0] + '.' + parts.slice(1).join(''); }
+                if (val !== clean) { $(this).val(clean); }
             });
 
-            $(document).on('keypress', '#weight', function(e) {
-                var charCode = (e.which) ? e.which : e.keyCode;
-                if (charCode === 46) {
-                    if ($(this).val().indexOf('.') !== -1) {
-                        e.preventDefault();
-                    }
-                    return true;
-                }
-                if (charCode > 31 && (charCode < 48 || charCode > 57)) {
-                    e.preventDefault();
-                }
+            var i = {{ $rows->count() }};
+
+            $("#addButton").click(function(e) {
+                e.preventDefault();
+                i++;
+
+                var itemsOptions = '<option value="">----select item name----</option>';
+                @foreach ($items as $item)
+                    itemsOptions += '<option value="{{ $item->id }}" data-unit="{{ $item->unit ?? (strlen($item->item_description) <= 20 ? $item->item_description : '') }}">{{ $item->item_name }}</option>';
+                @endforeach
+
+                var dynamicDiv = `<div class="item-row-card" id="row_` + i + `">
+                    <div class="row align-items-end">
+                        <div class="form-group col-md-4">
+                            <label class="ee-label">Item Name <span class="text-danger">*</span></label>
+                            <select class="custom-select select2bs4 item-select" name="item_name_id[]" autocomplete="off" required>` + itemsOptions + `</select>
+                        </div>
+                        <div class="form-group col-md-2">
+                            <label class="ee-label">Unit</label>
+                            <input class="form-control ee-input unit-input" type="text" name="unit[]" placeholder="kg, pcs..." autocomplete="off">
+                        </div>
+                        <div class="form-group col-md-2">
+                            <label class="ee-label">Weight</label>
+                            <input class="form-control ee-input weight-input" type="text" inputmode="decimal" name="weight[]" placeholder="e.g. 1.5" autocomplete="off">
+                        </div>
+                        <div class="form-group col-md-3 col-10">
+                            <label class="ee-label">Price (Tk.) <span class="text-danger">*</span></label>
+                            <input class="form-control ee-input amount-input" type="number" step="any" min="0" name="amount[]" placeholder="Enter Price" autocomplete="off" required>
+                        </div>
+                        <div class="form-group col-md-1 col-2 text-right">
+                            <button type="button" class="row-action-btn row-remove-btn btn_remove" id="` + i + `" title="Remove Item"><i class="far fa-trash-alt"></i></button>
+                        </div>
+                    </div>
+                </div>`;
+
+                $('#voucher_details').append(dynamicDiv);
+                initializeItemSelect2('#row_' + i + ' .item-select');
+                updateLiveTotal();
+            });
+
+            $(document).on('click', '.btn_remove', function() {
+                var buttonId = $(this).attr("id");
+                $('#row_' + buttonId).remove();
+                updateLiveTotal();
             });
 
             $('#form').on("submit", function(event) {
@@ -370,23 +481,14 @@
                     success: function(response) {
                         $btn.prop('disabled', false).html(originalHtml);
                         if (response == "success") {
-                            Toast.fire({
-                                type: 'success',
-                                title: 'Expanse successfully updated.'
-                            });
+                            Toast.fire({ type: 'success', title: 'Expanse successfully updated.' });
                         } else {
-                            Toast.fire({
-                                type: 'error',
-                                title: 'Something Error Found, Please try again.'
-                            });
+                            Toast.fire({ type: 'error', title: 'Something Error Found, Please try again.' });
                         }
                     },
                     error: function() {
                         $btn.prop('disabled', false).html(originalHtml);
-                        Toast.fire({
-                            type: 'error',
-                            title: 'Something Error Found, Please try again.'
-                        });
+                        Toast.fire({ type: 'error', title: 'Something Error Found, Please try again.' });
                     }
                 });
             });

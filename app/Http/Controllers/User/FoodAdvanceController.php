@@ -110,7 +110,7 @@ class FoodAdvanceController extends Controller
     public function view($id){
         $advance = DB::table('food_advances')
             ->join('members', 'food_advances.member_id', '=', 'members.id')
-            ->select('food_advances.*', 'members.full_name')
+            ->select('food_advances.*', 'members.full_name', 'members.phone_no', 'members.email')
             ->where('food_advances.id', $id)
             ->where('food_advances.member_id', session()->get('member_id'))
             ->first();

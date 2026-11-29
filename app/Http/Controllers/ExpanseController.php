@@ -220,11 +220,17 @@ public function editExpanse($id){
     ->first();
         // dd($expanses);
 
+    // All line items belonging to this invoice
+    $invoiceDetails = DB::table('expanse_details')
+        ->where('invoice_no', $expanses->invoice_no)
+        ->orderBy('id', 'asc')
+        ->get();
+
     // Exclude Super Admin (role_id = 1), only include Manager (2) and User (3)
     $members = Member::whereIn('role_id', [2, 3])->get();
     $categories= Category::all();
     $items= FoodItem::all();
-    return view('admin.expanse.editExpanse',compact('expanses','members','categories','items'));
+    return view('admin.expanse.editExpanse',compact('expanses','members','categories','items','invoiceDetails'));
 }
 
 public function updateExpanse(Request $request){
@@ -248,24 +254,84 @@ public function updateExpanse(Request $request){
 // dd($ex_update);
     $update_total = 0;
     try {
-        if($prev_amount == $request->amount){
+        // If additional line items were added ("Add More"), rebuild the invoice lines from the submitted rows.
+        if (is_array($request->item_name_id)) {
+            $itemIds = $request->item_name_id;
+            $weights = is_array($request->weight) ? $request->weight : [];
+            $units = is_array($request->unit) ? $request->unit : [];
+            $amounts = is_array($request->amount) ? $request->amount : [];
+
+            $submittedRows = collect($itemIds)->filter(fn ($v) => $v !== null && $v !== '')->count();
+
+            if ($submittedRows > 0) {
+                $memberId = $expanses->member_id;
+
+                DB::beginTransaction();
+                try {
+                    ExpanseDetails::where('invoice_no', $invoice)->delete();
+
+                    $newTotal = 0;
+                    $count = count($itemIds);
+                    for ($i = 0; $i < $count; $i++) {
+                        if (empty($itemIds[$i])) {
+                            continue;
+                        }
+                        $rowAmount = (float) ($amounts[$i] ?? 0);
+                        $weightVal = $weights[$i] ?? '';
+                        $unitVal = isset($units[$i]) ? trim($units[$i]) : null;
+
+                        $detail = new ExpanseDetails;
+                        $detail->invoice_no = $invoice;
+                        $detail->member_id = $memberId;
+                        $detail->item_name_id = $itemIds[$i];
+                        $detail->weight = !empty($unitVal) && $weightVal !== '' ? ($weightVal . ' ' . $unitVal) : ($weightVal !== '' ? $weightVal : (!empty($unitVal) ? $unitVal : ''));
+                        $detail->unit = $unitVal;
+                        $detail->amount = $rowAmount;
+                        $detail->date = $date_convert;
+                        $detail->save();
+
+                        $newTotal += $rowAmount;
+                    }
+
+                    $ex_update->total_amount = $newTotal;
+                    $ex_update->date = $date_convert;
+                    $ex_update->month = $month;
+                    $ex_update->save();
+
+                    DB::commit();
+                    return response()->json("success");
+                } catch (\Throwable $th) {
+                    DB::rollBack();
+                    return response()->json("error");
+                }
+            }
+        }
+
+        $scalarAmount = is_array($request->amount) ? ($request->amount[0] ?? 0) : $request->amount;
+
+        if($prev_amount == $scalarAmount){
             $update_total += $prev_total+0;
         }
-        elseif($prev_amount > $request->amount){
-            $update_total += $prev_total - ($prev_amount - $request->amount);
+        elseif($prev_amount > $scalarAmount){
+            $update_total += $prev_total - ($prev_amount - $scalarAmount);
         }
-        elseif($prev_amount < $request->amount){
-            $update_total += $prev_total + ($request->amount - $prev_amount);
+        elseif($prev_amount < $scalarAmount){
+            $update_total += $prev_total + ($scalarAmount - $prev_amount);
         }
 
         // $expanses->member_id = $request->member_id;
         // $expanses->category_id = $request->category_id;
-        $expanses->item_name_id = $request->item_name_id;
-        $weightVal = $request->weight ?? '';
-        $unitVal = isset($request->unit) ? trim($request->unit) : null;
+        $scalarItemId = is_array($request->item_name_id) ? ($request->item_name_id[0] ?? $expanses->item_name_id) : $request->item_name_id;
+        $scalarWeight = is_array($request->weight) ? ($request->weight[0] ?? '') : ($request->weight ?? '');
+        $scalarUnit = is_array($request->unit) ? ($request->unit[0] ?? null) : (isset($request->unit) ? $request->unit : null);
+        $scalarAmount = is_array($request->amount) ? ($request->amount[0] ?? 0) : $request->amount;
+
+        $expanses->item_name_id = $scalarItemId;
+        $weightVal = $scalarWeight;
+        $unitVal = isset($scalarUnit) ? trim($scalarUnit) : null;
         $expanses->weight = !empty($unitVal) ? ($weightVal . ' ' . $unitVal) : $weightVal;
         $expanses->unit = $unitVal;
-        $expanses->amount = $request->amount;
+        $expanses->amount = $scalarAmount;
         $expanses->date = $date_convert;
 
         // dd($expanses);
