@@ -230,6 +230,18 @@
             padding: 4px 8px;
         }
 
+        .vm-filter-bar {
+            padding: 16px 22px 0;
+        }
+
+        .vm-filter-select {
+            height: 40px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 0 10px 10px 0;
+            font-size: 0.9rem;
+            color: #0f172a;
+        }
+
         @media (max-width: 767px) {
             .vm-table-wrap {
                 padding: 12px !important;
@@ -324,6 +336,38 @@
                     <span class="badge badge-light border text-muted px-3 py-1" style="border-radius: 50px;">
                         {{ $totalMealRecords }} Records
                     </span>
+                </div>
+
+                <div class="vm-filter-bar">
+                    <form method="GET" action="{{ route('admin.view.meal') }}" id="monthFilterForm" class="mb-3">
+                        <div class="row align-items-center">
+                            <div class="col-md-5 col-sm-8 col-12">
+                                <div class="input-group">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text bg-dark text-white font-weight-bold"
+                                            style="border-radius: 10px 0 0 10px; border: none;">
+                                            <i class="fas fa-calendar-alt mr-2"></i> Month
+                                        </span>
+                                    </div>
+                                    <select name="month" id="monthFilter" class="form-control vm-filter-select"
+                                        onchange="document.getElementById('monthFilterForm').submit()">
+                                        <option value="">All Months</option>
+                                        @foreach ($months as $m)
+                                            <option value="{{ $m }}" {{ ($month ?? '') === $m ? 'selected' : '' }}>{{ $m }}</option>
+                                        @endforeach
+                                    </select>
+                                    @if (!empty($month))
+                                        <div class="input-group-append">
+                                            <a href="{{ route('admin.view.meal') }}" class="btn btn-outline-secondary"
+                                                style="border-radius: 0 10px 10px 0;" title="Show all months">
+                                                <i class="fas fa-times"></i>
+                                            </a>
+                                        </div>
+                                    @endif
+                                </div>
+                            </div>
+                        </div>
+                    </form>
                 </div>
 
                 <div class="vm-table-wrap">

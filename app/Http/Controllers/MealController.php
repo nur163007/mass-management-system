@@ -77,25 +77,42 @@ class MealController extends Controller
         }  
     }
 
-    public function viewMeal(){
+    public function viewMeal(Request $request){
         if (session('role') == 3) {
-            return app(\App\Http\Controllers\User\UserMealController::class)->index();
+            return app(\App\Http\Controllers\User\UserMealController::class)->index($request);
         }
-        // Updated query to use total_meal_count instead of simple addition
-        // Exclude Super Admin (role_id = 1) and show all meals (pending and approved)
-        // Group by status as well to show pending and approved separately
-        $meals = DB::select("
-            SELECT meals.id,meals.members_id,
-            COALESCE(SUM(meals.total_meal_count), SUM(meals.breakfast * 0.5 + meals.lunch + meals.dinner + COALESCE(meals.lunch_only_curry, 0) * 0.75 + COALESCE(meals.dinner_only_curry, 0) * 0.75)) as total_meal, 
-            meals.month,meals.status,m.full_name
+
+        $month = $request->input('month');
+        $months = [
+            'January', 'February', 'March', 'April', 'May', 'June',
+            'July', 'August', 'September', 'October', 'November', 'December'
+        ];
+
+        // Exclude Super Admin (role_id = 1) and show pending and approved separately.
+        $sql = "
+            SELECT meals.id, meals.members_id,
+            COALESCE(SUM(meals.total_meal_count), SUM(meals.breakfast * 0.5 + meals.lunch + meals.dinner + COALESCE(meals.lunch_only_curry, 0) * 0.75 + COALESCE(meals.dinner_only_curry, 0) * 0.75)) as total_meal,
+            meals.month, meals.status, m.full_name
             FROM meals
-            INNER JOIN members m ON meals.members_id = m.id 
+            INNER JOIN members m ON meals.members_id = m.id
             WHERE m.role_id != 1
-            GROUP BY meals.members_id,meals.month,meals.status
+        ";
+        $bindings = [];
+
+        if (!empty($month) && in_array($month, $months, true)) {
+            $sql .= " AND (meals.month = ? OR DATE_FORMAT(meals.date, '%M') = ?)";
+            $bindings[] = $month;
+            $bindings[] = $month;
+        }
+
+        $sql .= "
+            GROUP BY meals.members_id, meals.month, meals.status
             ORDER BY FIELD(meals.month, 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'), m.full_name, meals.status DESC
-        ");
-         // dd($meals);
-        return view('admin.meal.viewMeal',compact('meals'));
+        ";
+
+        $meals = DB::select($sql, $bindings);
+
+        return view('admin.meal.viewMeal', compact('meals', 'month', 'months'));
     }
 
     // public function showMeal(){

@@ -203,7 +203,7 @@
                                     <i class="far fa-calendar-alt text-primary"></i> Meal Date
                                 </label>
                                 <input class="form-control modern-input" type="date" id="date" name="date"
-                                    value="{{ $meal->date }}">
+                                    value="{{ $meal->date ? \Carbon\Carbon::parse($meal->date)->format('Y-m-d') : '' }}" required>
                             </div>
                         </div>
 

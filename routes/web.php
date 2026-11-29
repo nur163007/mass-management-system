@@ -257,7 +257,9 @@ Route::middleware('auth.check')->group(function () {
     //===============================USER MEAL (backward compat — same controller, role-based)====================================
     // These are now handled by the unified meal routes above
     // Legacy aliases for existing views that still use old route names
-    Route::get('user/meal/viewMeal', function () { return redirect()->route('admin.view.meal'); })->name('user.viewMeal');
+    Route::get('user/meal/viewMeal', function (\Illuminate\Http\Request $request) {
+        return redirect()->route('admin.view.meal', $request->query());
+    })->name('user.viewMeal');
     Route::get('user/meal/addMeal', function () { return redirect()->route('admin.add.meal'); })->name('user.addMeal');
     Route::get('user/meal/pendingMeal', function () { return redirect()->route('user.pendingMeal'); });
     Route::post('user/meal/storeMeal', [UserMealController::class, 'storeMeal'])->name('store.user.meal');

@@ -10,14 +10,25 @@ use Illuminate\Support\Facades\DB;
 class UserMealController extends Controller
 {
     public function index(Request $request = null){
+        $request = $request ?: request();
         $id = session()->get('member_id');
-        $month = $request ? $request->input('month') : null;
+        $months = [
+            'January', 'February', 'March', 'April', 'May', 'June',
+            'July', 'August', 'September', 'October', 'November', 'December'
+        ];
+        $month = $request->input('month');
+        if (!in_array($month, $months, true)) {
+            $month = null;
+        }
 
         $mealsQuery = DB::table('meals')
             ->where('members_id', $id);
 
         if (!empty($month)) {
-            $mealsQuery->where('month', $month);
+            $mealsQuery->where(function ($query) use ($month) {
+                $query->where('month', $month)
+                    ->orWhereRaw("DATE_FORMAT(date, '%M') = ?", [$month]);
+            });
         }
 
         $meals = (clone $mealsQuery)
@@ -32,11 +43,6 @@ class UserMealController extends Controller
             ->get();
 
         $allMeals = $mealsQuery->get();
-
-        $months = [
-            'January', 'February', 'March', 'April', 'May', 'June',
-            'July', 'August', 'September', 'October', 'November', 'December'
-        ];
 
         return view('userpanel.meal.user_meal', compact('meals', 'allMeals', 'month', 'months'));
     }

@@ -265,7 +265,7 @@
                     <h3 class="modern-card-title">
                         <i class="fas fa-list-alt text-primary"></i> Monthly Meal Summary
                     </h3>
-                    <form action="{{ route('user.viewMeal') }}" method="GET" class="d-flex align-items-center" style="gap: 8px;">
+                    <form action="{{ route('admin.view.meal') }}" method="GET" class="d-flex align-items-center" style="gap: 8px;">
                         <label for="month" class="mb-0 font-weight-bold text-muted" style="font-size: 0.85rem;">Month:</label>
                         <select name="month" id="month" class="form-control modern-select-sm" onchange="this.form.submit()">
                             <option value="">All Months</option>
