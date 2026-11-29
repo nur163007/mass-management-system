@@ -22,7 +22,7 @@ class MealController extends Controller
         if (session('role') == 3) {
             return app(\App\Http\Controllers\User\UserMealController::class)->addMeal();
         }
-        $members = Member::all();
+        $members = Member::whereIn('role_id', [2, 3])->get();
         return view('admin.meal.addMeal',compact('members'));
     }
 
@@ -31,13 +31,24 @@ class MealController extends Controller
             return app(\App\Http\Controllers\User\UserMealController::class)->storeMeal($request);
         }
         // dd($request);
+        $mealRule = [
+            'required',
+            'numeric',
+            'min:0',
+            'max:10.5',
+            function ($attribute, $value, $fail) {
+                if (fmod((float) $value * 2, 1.0) !== 0.0) {
+                    $fail("The {$attribute} must be a whole number or end with .5 (e.g., 2, 2.5, 10.5).");
+                }
+            },
+        ];
+
         $this->validate($request,[
             'members_id' => 'required',
             'date' => 'required',
-            'breakfast' => 'required',
-            'lunch' => 'required',
-            'dinner' => 'required',
-
+            'breakfast' => $mealRule,
+            'lunch' => $mealRule,
+            'dinner' => $mealRule,
         ]);
         
         $month = date('F',strtotime($request->date));
@@ -134,20 +145,34 @@ class MealController extends Controller
 }
 
 public function editMeal($id){
-            // $meals = Meal::findOrFail($id);
+    if (!in_array(session('role'), [1, 2])) {
+        return redirect()->route('admin.view.meal')->with('error', 'Only Super Admin or Manager can edit meals.');
+    }
     $meals = DB::table('meals')->join('members','meals.members_id','members.id')->select('meals.*','members.full_name')->where('meals.id',$id)->first();
-    //    dd($meals);
     return view('admin.meal.editMeal',compact('meals'));
 }
 
 public function updateMeal(Request $request){
-            // dd($request)->all();
+    if (!in_array(session('role'), [1, 2])) {
+        return response()->json(['error' => 'Only Super Admin or Manager can edit meals.'], 403);
+    }
+    $mealRule = [
+        'required',
+        'numeric',
+        'min:0',
+        'max:10.5',
+        function ($attribute, $value, $fail) {
+            if (fmod((float) $value * 2, 1.0) !== 0.0) {
+                $fail("The {$attribute} must be a whole number or end with .5 (e.g., 2, 2.5, 10.5).");
+            }
+        },
+    ];
+
     $this->validate($request,[
         'date' => 'required',
-        'breakfast' => 'required',
-        'lunch' => 'required',
-        'dinner' => 'required',
-
+        'breakfast' => $mealRule,
+        'lunch' => $mealRule,
+        'dinner' => $mealRule,
     ]);
     $id = $request->mealID;
             // dd($id);

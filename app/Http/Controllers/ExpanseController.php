@@ -285,6 +285,107 @@ public function updateExpanse(Request $request){
     }
 }
 
+public function editInvoice($invoice_no)
+{
+    if (!in_array(session('role'), [1, 2])) {
+        return redirect()->route('admin.view.expanse')->with('error', 'Only Super Admin or Manager can edit expanses.');
+    }
+
+    $expanse = Expanse::where('invoice_no', $invoice_no)->firstOrFail();
+    $details = ExpanseDetails::where('invoice_no', $invoice_no)->get();
+    $members = Member::whereIn('role_id', [2, 3])->get();
+    $items = FoodItem::all();
+
+    return view('admin.expanse.editInvoiceExpanse', compact('expanse', 'details', 'members', 'items'));
+}
+
+public function updateInvoice(Request $request)
+{
+    if (!in_array(session('role'), [1, 2])) {
+        return response()->json(['error' => 'Only Super Admin or Manager can edit expanses.'], 403);
+    }
+
+    $this->validate($request, [
+        'invoice_no' => 'required|exists:expanses,invoice_no',
+        'member_id' => 'required',
+        'cost_bearer' => 'required|in:food_advance,user',
+        'item_name_id' => 'required|array|min:1',
+        'amount' => 'required|array|min:1',
+        'date' => 'required|date',
+    ]);
+
+    $invoice = $request->invoice_no;
+    $date_convert = date('Y-m-d', strtotime($request->date));
+    $month = date('F', strtotime($request->date));
+
+    try {
+        DB::transaction(function () use ($request, $invoice, $date_convert, $month) {
+            $expanse = Expanse::where('invoice_no', $invoice)->firstOrFail();
+
+            ExpanseDetails::where('invoice_no', $invoice)->delete();
+
+            $total = 0;
+            $itemIds = $request->item_name_id;
+            $count = count($itemIds);
+
+            for ($i = 0; $i < $count; $i++) {
+                $detail = new ExpanseDetails;
+                $detail->invoice_no = $invoice;
+                $detail->member_id = $request->member_id;
+                $detail->item_name_id = $itemIds[$i];
+
+                $weightVal = $request->weight[$i] ?? '';
+                $unitVal = isset($request->unit[$i]) ? trim($request->unit[$i]) : null;
+                $detail->weight = !empty($unitVal) ? ($weightVal . ' ' . $unitVal) : $weightVal;
+                $detail->unit = $unitVal;
+                $detail->amount = $request->amount[$i];
+                $detail->date = $date_convert;
+                $total += (float) $request->amount[$i];
+                $detail->save();
+
+                if (!empty($unitVal) && !empty($itemIds[$i])) {
+                    $fItem = FoodItem::find($itemIds[$i]);
+                    if ($fItem && empty($fItem->unit)) {
+                        $fItem->unit = $unitVal;
+                        $fItem->save();
+                    }
+                }
+            }
+
+            $expanse->member_id = $request->member_id;
+            $expanse->cost_bearer = $request->cost_bearer;
+            $expanse->total_amount = $total;
+            $expanse->date = $date_convert;
+            $expanse->month = $month;
+            $expanse->save();
+
+            // Sync auto-generated payment if invoice is approved
+            if ($expanse->status == 1) {
+                $autoPayment = Payment::where('notes', 'like', '%invoice: ' . $invoice)->first();
+                if ($request->cost_bearer === 'user') {
+                    if (!$autoPayment) {
+                        $autoPayment = new Payment;
+                        $autoPayment->payment_type = 'food_advance';
+                        $autoPayment->status = '1';
+                        $autoPayment->notes = 'Auto-generated from admin expanse invoice: ' . $invoice;
+                    }
+                    $autoPayment->member_id = $request->member_id;
+                    $autoPayment->payment_amount = $total;
+                    $autoPayment->date = $date_convert;
+                    $autoPayment->month = $month;
+                    $autoPayment->save();
+                } elseif ($autoPayment) {
+                    $autoPayment->delete();
+                }
+            }
+        });
+
+        return response()->json('success');
+    } catch (\Throwable $th) {
+        return response()->json(['error' => $th->getMessage()], 500);
+    }
+}
+
 public function detailExpanse($invoice_no){
         // dd($invoice_no);
     $all_details=DB::table('expanse_details')

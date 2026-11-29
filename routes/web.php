@@ -210,6 +210,8 @@ Route::middleware('auth.check')->group(function () {
     Route::get('expanse/editExpanseAlias/{id}', [ExpanseController::class, 'editExpanse'])->name('edit.expanse');
     Route::post('expanse/updateExpanse', [ExpanseController::class, 'updateExpanse'])->name('admin.updateExpanse');
     Route::post('expanse/updateExpanseAlias', [ExpanseController::class, 'updateExpanse'])->name('update.expanse');
+    Route::get('expanse/editInvoice/{invoice_no}', [ExpanseController::class, 'editInvoice'])->name('admin.edit.invoiceExpanse');
+    Route::post('expanse/updateInvoice', [ExpanseController::class, 'updateInvoice'])->name('admin.update.invoiceExpanse');
     Route::get('expanse/detailsExpanse/{invoice_no}', [ExpanseController::class, 'detailExpanse'])->name('details.expanse');
     Route::get('expanse/expanseStatus/{id}/{status}', [ExpanseController::class, 'expanseStatus'])->name('expanseStatus');
     Route::get('expanse/downloadPdf', [ExpanseController::class, 'downloadPdf'])->name('admin.expanse.downloadPdf');
