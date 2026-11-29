@@ -25,9 +25,10 @@ class Meal extends Model
     ];
 
     protected $casts = [
-        'breakfast' => 'integer', // Will be converted: 1 = 0.5 meal, 2 = 1 meal in calculation
-        'lunch' => 'integer',
-        'dinner' => 'integer',
+        // Meal counts support one fractional digit; keep fractional values intact.
+        'breakfast' => 'float',
+        'lunch' => 'float',
+        'dinner' => 'float',
         'lunch_only_curry' => 'decimal:2',
         'dinner_only_curry' => 'decimal:2',
         'total_meal_count' => 'decimal:2',

@@ -165,7 +165,7 @@
                     <h1 class="meal-hero-title">
                         <i class="fas fa-utensils mr-2 text-success"></i> Add Daily Meal
                     </h1>
-                    <p class="meal-hero-sub">Log your breakfast, lunch, and dinner counts in 0.5 increments (max 10.5 per slot).</p>
+                    <p class="meal-hero-sub">Log your breakfast, lunch, and dinner counts in 0.1 increments (max 10.5 per slot).</p>
                 </div>
                 <div class="d-flex flex-wrap" style="gap: 10px;">
                     <a href="{{ route('user.viewMeal') }}" class="hero-action-btn">
@@ -214,7 +214,7 @@
                                         </span>
                                     </div>
                                     <label for="breakfast" class="modern-label">Count</label>
-                                    <input class="form-control modern-input meal-input" type="number" step="0.5"
+                                    <input class="form-control modern-input meal-input" type="number" step="0.1"
                                         min="0" max="10.5" id="breakfast" name="breakfast"
                                         placeholder="0 or 0.5" data-prev-val="">
                                     @if ($errors->has('breakfast'))
@@ -232,7 +232,7 @@
                                         </span>
                                     </div>
                                     <label for="lunch" class="modern-label">Count</label>
-                                    <input class="form-control modern-input meal-input" type="number" step="0.5"
+                                    <input class="form-control modern-input meal-input" type="number" step="0.1"
                                         min="0" max="10.5" id="lunch" name="lunch"
                                         placeholder="0 or 1" data-prev-val="">
                                     @if ($errors->has('lunch'))
@@ -250,7 +250,7 @@
                                         </span>
                                     </div>
                                     <label for="dinner" class="modern-label">Count</label>
-                                    <input class="form-control modern-input meal-input" type="number" step="0.5"
+                                    <input class="form-control modern-input meal-input" type="number" step="0.1"
                                         min="0" max="10.5" id="dinner" name="dinner"
                                         placeholder="0 or 1" data-prev-val="">
                                     @if ($errors->has('dinner'))
@@ -326,12 +326,12 @@
                     return;
                 }
 
-                if (Math.round(val * 2) !== val * 2) {
+                if (Math.round(val * 10) !== val * 10) {
                     $(this).val(prevVal);
                     Toast.fire({
                         type: 'warning',
                         icon: 'warning',
-                        title: 'Only whole numbers or .5 fractions are allowed.'
+                        title: 'Only whole numbers or one fractional digit are allowed.'
                     });
                     updateLiveMealTotal();
                     return;

@@ -217,7 +217,7 @@
                                         </span>
                                     </div>
                                     <label for="breakfast" class="modern-label">Count</label>
-                                    <input class="form-control modern-input meal-input" type="number" step="0.5"
+                                    <input class="form-control modern-input meal-input" type="number" step="0.1"
                                         min="0" max="10.5" id="breakfast" name="breakfast"
                                         value="{{ $meal->breakfast }}" placeholder="0 or 0.5" data-prev-val="{{ $meal->breakfast }}">
                                 </div>
@@ -232,7 +232,7 @@
                                         </span>
                                     </div>
                                     <label for="lunch" class="modern-label">Count</label>
-                                    <input class="form-control modern-input meal-input" type="number" step="0.5"
+                                    <input class="form-control modern-input meal-input" type="number" step="0.1"
                                         min="0" max="10.5" id="lunch" name="lunch"
                                         value="{{ $meal->lunch }}" placeholder="0 or 1" data-prev-val="{{ $meal->lunch }}">
                                 </div>
@@ -247,7 +247,7 @@
                                         </span>
                                     </div>
                                     <label for="dinner" class="modern-label">Count</label>
-                                    <input class="form-control modern-input meal-input" type="number" step="0.5"
+                                    <input class="form-control modern-input meal-input" type="number" step="0.1"
                                         min="0" max="10.5" id="dinner" name="dinner"
                                         value="{{ $meal->dinner }}" placeholder="0 or 1" data-prev-val="{{ $meal->dinner }}">
                                 </div>
@@ -320,12 +320,12 @@
                     return;
                 }
 
-                if (Math.round(val * 2) !== val * 2) {
+                if (Math.round(val * 10) !== val * 10) {
                     $(this).val(prevVal);
                     Toast.fire({
                         type: 'warning',
                         icon: 'warning',
-                        title: 'Only whole numbers or .5 fractions are allowed.'
+                        title: 'Only whole numbers or one fractional digit are allowed.'
                     });
                     updateLiveMealTotal();
                     return;
