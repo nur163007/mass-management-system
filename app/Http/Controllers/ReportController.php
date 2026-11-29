@@ -42,43 +42,9 @@ class ReportController extends Controller
         $start_month = date('Y-m-d',strtotime($request->from_date));
         $finish_month = date('Y-m-d',strtotime($request->to_date));
 
-        // Exclude Super Admin (role_id = 1) from meals
-        // Calculate meals: Start date dinner to End date lunch
-        // - Start date: Only dinner
-        // - Dates between: All meals (breakfast, lunch, dinner)
-        // - End date: Only breakfast and lunch (not dinner)
-        $meals = DB::select("SELECT meals.* from meals 
-            INNER JOIN members ON meals.members_id = members.id 
-            where meals.status = '1' and members.role_id != 1 
-            and (
-                (meals.date = '$start_month' and meals.dinner > 0) OR
-                (meals.date > '$start_month' and meals.date < '$finish_month') OR
-                (meals.date = '$finish_month' and (meals.breakfast > 0 OR meals.lunch > 0))
-            )");
-        // return $meals;
-        $br = 0;
-        $ln = 0;
-        $dn = 0;
-
-        foreach($meals as $m){
-            // For start date: count only dinner
-            if ($m->date == $start_month) {
-                $dn += $m->dinner;
-            }
-            // For end date: count only breakfast and lunch
-            elseif ($m->date == $finish_month) {
-                $br += $m->breakfast;
-                $ln += $m->lunch;
-            }
-            // For dates in between: count all meals
-            else {
-                $br += $m->breakfast;
-                $ln += $m->lunch;
-                $dn += $m->dinner;
-            }
-        }
-
-        $total_meal = $br +  $ln + $dn;
+        $mealStats = $this->calculateMealTotals($start_month, $finish_month);
+        $total_meal = $mealStats['total_meal'];
+        $memberMeals = $mealStats['member_meals'];
 
         // Exclude Super Admin (role_id = 1) from expanses
         $expanses = DB::select("SELECT expanses.* from expanses 
@@ -130,7 +96,8 @@ class ReportController extends Controller
         $data[] = (object)[
             'member_id' => $member->member_id,
             'member_name' => $member->member_name,
-            'total_amount' => $paymentMap[$member->member_id] ?? 0
+            'total_amount' => $paymentMap[$member->member_id] ?? 0,
+            'total_meal' => $memberMeals[$member->member_id] ?? 0,
         ];
     }
 
@@ -149,43 +116,9 @@ public function downloadPdf($start_month,$finish_month){
     // $start_month = date('Y-m-d',strtotime($request->from_date));
     // $finish_month = date('Y-m-d',strtotime($request->to_date));
 
-    // Exclude Super Admin (role_id = 1) from meals
-    // Calculate meals: Start date dinner to End date lunch
-    // - Start date: Only dinner
-    // - Dates between: All meals (breakfast, lunch, dinner)
-    // - End date: Only breakfast and lunch (not dinner)
-    $meals = DB::select("SELECT meals.* from meals 
-        INNER JOIN members ON meals.members_id = members.id 
-        where meals.status = '1' and members.role_id != 1 
-        and (
-            (meals.date = '$start_month' and meals.dinner > 0) OR
-            (meals.date > '$start_month' and meals.date < '$finish_month') OR
-            (meals.date = '$finish_month' and (meals.breakfast > 0 OR meals.lunch > 0))
-        )");
-        // return $meals;
-    $br = 0;
-    $ln = 0;
-    $dn = 0;
-
-    foreach($meals as $m){
-        // For start date: count only dinner
-        if ($m->date == $start_month) {
-            $dn += $m->dinner;
-        }
-        // For end date: count only breakfast and lunch
-        elseif ($m->date == $finish_month) {
-            $br += $m->breakfast;
-            $ln += $m->lunch;
-        }
-        // For dates in between: count all meals
-        else {
-            $br += $m->breakfast;
-            $ln += $m->lunch;
-            $dn += $m->dinner;
-        }
-    }
-
-    $total_meal = $br +  $ln + $dn;
+    $mealStats = $this->calculateMealTotals($start_month, $finish_month);
+    $total_meal = $mealStats['total_meal'];
+    $memberMeals = $mealStats['member_meals'];
 
     // Exclude Super Admin (role_id = 1) from expanses
     $expanses = DB::select("SELECT expanses.* from expanses 
@@ -245,5 +178,38 @@ $pdf = PDF::loadView('admin.report.reportPdf',compact('data','total_meal','fund'
 
 return $pdf->download('report.pdf');
 }
+
+    public function downloadExcel($start_month, $finish_month)
+    {
+        return app(\App\Services\MonthlyExcelReportService::class)->download($start_month, $finish_month);
+    }
+
+    /**
+     * Calculate total meals and per-member meal counts across the date range using total_meal_count.
+     */
+    private function calculateMealTotals(string $startMonth, string $finishMonth): array
+    {
+        $meals = DB::select("SELECT meals.* FROM meals
+            INNER JOIN members ON meals.members_id = members.id
+            WHERE meals.status = '1' AND members.role_id != 1
+            AND meals.date BETWEEN ? AND ?", [$startMonth, $finishMonth]);
+
+        $totalMeal = 0.0;
+        $memberMeals = [];
+
+        foreach ($meals as $m) {
+            $rowCount = ($m->total_meal_count !== null)
+                ? (float) $m->total_meal_count
+                : ($m->breakfast * 0.5 + $m->lunch + $m->dinner + ($m->lunch_only_curry ?? 0) * 0.75 + ($m->dinner_only_curry ?? 0) * 0.75);
+
+            $totalMeal += $rowCount;
+            $memberMeals[$m->members_id] = ($memberMeals[$m->members_id] ?? 0.0) + $rowCount;
+        }
+
+        return [
+            'total_meal' => $totalMeal,
+            'member_meals' => $memberMeals,
+        ];
+    }
 
 }

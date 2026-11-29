@@ -14,12 +14,16 @@ class MemberExtraPaymentController extends Controller
      */
     public function index(Request $request)
     {
-        $month = $request->input('month', Carbon::now()->isoFormat('MMM'));
-        $payments = MemberExtraPayment::with('member')
-            ->where('month', $month)
-            ->where('status', 1)
-            ->get();
-        
+        $month = $request->has('month') ? $request->input('month') : Carbon::now()->format('F');
+
+        $query = MemberExtraPayment::with('member')->where('status', 1);
+        if (!empty($month)) {
+            $shortMonth = substr($month, 0, 3);
+            $query->whereIn('month', [$month, $shortMonth]);
+        }
+
+        $payments = $query->orderBy('payment_date', 'DESC')->orderBy('id', 'DESC')->get();
+
         return view('admin.extra_payment.index', compact('payments', 'month'));
     }
 
@@ -58,8 +62,12 @@ class MemberExtraPaymentController extends Controller
             'notes' => 'Extra payment - ' . $request->description,
         ]);
 
-        MemberExtraPayment::create($request->all());
-        
+        MemberExtraPayment::create(array_merge($request->all(), ['status' => 1]));
+
+        if ($request->ajax() || $request->wantsJson()) {
+            return response()->json(['success' => true, 'message' => 'Extra payment recorded successfully.']);
+        }
+
         return redirect()->route('admin.extra_payment.index')
             ->with('success', 'Extra payment recorded successfully.');
     }
@@ -92,7 +100,11 @@ class MemberExtraPaymentController extends Controller
         ]);
 
         $payment->update($request->all());
-        
+
+        if ($request->ajax() || $request->wantsJson()) {
+            return response()->json(['success' => true, 'message' => 'Extra payment updated successfully.']);
+        }
+
         return redirect()->route('admin.extra_payment.index')
             ->with('success', 'Extra payment updated successfully.');
     }

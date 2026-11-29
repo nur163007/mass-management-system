@@ -1,64 +1,229 @@
 @extends('admin.master')
 
 @section('heading', 'Create Role')
-@section('title', 'Add Role')
+@section('title', 'Add Role | MMS')
+
+@section('custom_css')
+    <style>
+        :root {
+            --rl-radius: 16px;
+            --rl-transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .rl-hero {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #334155 100%);
+            border-radius: var(--rl-radius);
+            color: #ffffff;
+            padding: 24px 28px;
+            margin-bottom: 24px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.22);
+        }
+
+        .rl-hero-title {
+            font-size: 1.45rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+            letter-spacing: -0.3px;
+        }
+
+        .rl-hero-sub {
+            font-size: 0.88rem;
+            color: #94a3b8;
+            margin-bottom: 0;
+        }
+
+        .rl-hero-btn {
+            background: rgba(255, 255, 255, 0.12);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 8px 16px;
+            border-radius: 10px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: var(--rl-transition);
+        }
+
+        .rl-hero-btn:hover {
+            background: rgba(255, 255, 255, 0.22);
+            color: #ffffff;
+            transform: translateY(-2px);
+            text-decoration: none;
+        }
+
+        .rl-panel {
+            background: #ffffff;
+            border-radius: var(--rl-radius);
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 18px rgba(15, 23, 42, 0.05);
+            overflow: hidden;
+            margin-bottom: 24px;
+        }
+
+        .rl-panel-head {
+            padding: 18px 24px;
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .rl-panel-title {
+            font-size: 1.02rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin: 0;
+        }
+
+        .rl-label {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: #334155;
+            margin-bottom: 7px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .rl-input,
+        .rl-select {
+            border-radius: 10px !important;
+            border: 1px solid #cbd5e1 !important;
+            font-size: 0.92rem;
+            height: 44px;
+            padding: 8px 14px;
+            color: #0f172a;
+            background-color: #ffffff;
+            transition: var(--rl-transition);
+        }
+
+        textarea.rl-input {
+            height: auto;
+            min-height: 96px;
+            padding: 10px 14px;
+        }
+
+        .rl-input:focus,
+        .rl-select:focus {
+            border-color: #10b981 !important;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.14) !important;
+            outline: none;
+        }
+
+        .rl-submit-btn {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: #ffffff;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 10px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+            transition: var(--rl-transition);
+        }
+
+        .rl-submit-btn:hover {
+            color: #ffffff;
+            transform: translateY(-2px);
+        }
+    </style>
+@endsection
 
 @section('main-content')
-<section class="content">
-    <div class="container-fluid">
-        <div class="row justify-content-center">
-            <div class="col-md-8">
-                <div class="card card-primary">
-                    <div class="card-header">
-                        <h3 class="card-title"><i class="fas fa-plus-circle"></i> Create New Role</h3>
+    <section class="content">
+        <div class="container-fluid">
+
+            <div class="rl-hero">
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center">
+                    <div class="mb-3 mb-md-0">
+                        <h3 class="rl-hero-title">
+                            <i class="fas fa-plus-circle mr-2 text-success"></i> Create New Role
+                        </h3>
+                        <p class="rl-hero-sub">
+                            Define a new user role with slug, description, and active status.
+                        </p>
                     </div>
-
-                    @include('admin.includes.message')
-
-                    <form action="{{ route('admin.role.store') }}" method="POST">
-                        @csrf
-                        <div class="card-body">
-                            <div class="form-group">
-                                <label for="name">Role Name <span class="text-danger">*</span></label>
-                                <input type="text" class="form-control" id="name" name="name" value="{{ old('name') }}" placeholder="e.g. Accountant, Assistant Manager" required>
-                                @error('name')
-                                    <span class="text-danger">{{ $message }}</span>
-                                @enderror
-                            </div>
-
-                            <div class="form-group">
-                                <label for="slug">Slug (Optional)</label>
-                                <input type="text" class="form-control" id="slug" name="slug" value="{{ old('slug') }}" placeholder="e.g. accountant (leave blank to auto-generate)">
-                                @error('slug')
-                                    <span class="text-danger">{{ $message }}</span>
-                                @enderror
-                            </div>
-
-                            <div class="form-group">
-                                <label for="description">Description</label>
-                                <textarea class="form-control" id="description" name="description" rows="3" placeholder="Enter brief description of this role">{{ old('description') }}</textarea>
-                                @error('description')
-                                    <span class="text-danger">{{ $message }}</span>
-                                @enderror
-                            </div>
-
-                            <div class="form-group">
-                                <label for="status">Status <span class="text-danger">*</span></label>
-                                <select class="form-control" id="status" name="status" required>
-                                    <option value="1" {{ old('status', '1') == '1' ? 'selected' : '' }}>Active</option>
-                                    <option value="0" {{ old('status') == '0' ? 'selected' : '' }}>Inactive</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <div class="card-footer text-right">
-                            <a href="{{ route('admin.role.index') }}" class="btn btn-secondary mr-2">Cancel</a>
-                            <button type="submit" class="btn btn-success"><i class="fas fa-save"></i> Save Role</button>
-                        </div>
-                    </form>
+                    <div>
+                        <a href="{{ route('admin.role.index') }}" class="rl-hero-btn">
+                            <i class="fas fa-arrow-left"></i> All Roles
+                        </a>
+                    </div>
                 </div>
             </div>
+
+            @include('admin.includes.message')
+
+            <div class="row justify-content-center">
+                <div class="col-lg-8 col-12">
+                    <div class="rl-panel">
+                        <div class="rl-panel-head">
+                            <h5 class="rl-panel-title">
+                                <i class="fas fa-user-shield text-primary mr-2"></i> Role Details
+                            </h5>
+                        </div>
+
+                        <form action="{{ route('admin.role.store') }}" method="POST">
+                            @csrf
+                            <div class="p-4">
+                                <div class="form-group mb-3">
+                                    <label for="name" class="rl-label">
+                                        <i class="fas fa-tag text-primary"></i> Role Name <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="text" class="form-control rl-input" id="name" name="name"
+                                        value="{{ old('name') }}" placeholder="e.g. Accountant, Assistant Manager" required>
+                                    @error('name')
+                                        <small class="text-danger font-weight-bold d-block mt-1">{{ $message }}</small>
+                                    @enderror
+                                </div>
+
+                                <div class="form-group mb-3">
+                                    <label for="slug" class="rl-label">
+                                        <i class="fas fa-link text-info"></i> Slug <span class="text-muted font-weight-normal">(Optional)</span>
+                                    </label>
+                                    <input type="text" class="form-control rl-input" id="slug" name="slug"
+                                        value="{{ old('slug') }}" placeholder="e.g. accountant (leave blank to auto-generate)">
+                                    @error('slug')
+                                        <small class="text-danger font-weight-bold d-block mt-1">{{ $message }}</small>
+                                    @enderror
+                                </div>
+
+                                <div class="form-group mb-3">
+                                    <label for="description" class="rl-label">
+                                        <i class="fas fa-align-left text-secondary"></i> Description
+                                    </label>
+                                    <textarea class="form-control rl-input" id="description" name="description" rows="3"
+                                        placeholder="Enter brief description of this role">{{ old('description') }}</textarea>
+                                    @error('description')
+                                        <small class="text-danger font-weight-bold d-block mt-1">{{ $message }}</small>
+                                    @enderror
+                                </div>
+
+                                <div class="form-group mb-0">
+                                    <label for="status" class="rl-label">
+                                        <i class="fas fa-toggle-on text-success"></i> Status <span class="text-danger">*</span>
+                                    </label>
+                                    <select class="form-control rl-select" id="status" name="status" required>
+                                        <option value="1" {{ old('status', '1') == '1' ? 'selected' : '' }}>Active</option>
+                                        <option value="0" {{ old('status') == '0' ? 'selected' : '' }}>Inactive</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="px-4 py-3 bg-light border-top text-right">
+                                <a href="{{ route('admin.role.index') }}" class="btn btn-outline-secondary mr-2" style="border-radius: 10px;">Cancel</a>
+                                <button type="submit" class="rl-submit-btn"><i class="fas fa-save"></i> Save Role</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
         </div>
-    </div>
-</section>
+    </section>
 @endsection

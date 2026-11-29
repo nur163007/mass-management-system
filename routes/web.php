@@ -102,6 +102,7 @@ Route::middleware('auth.check')->group(function () {
     Route::post('servicecharge', [ServiceChargeController::class, 'store'])->name('admin.servicecharge.store');
     Route::get('servicecharge/expenses', [ServiceChargeController::class, 'expenses'])->name('admin.servicecharge.expenses');
     Route::post('servicecharge/expense', [ServiceChargeController::class, 'storeExpense'])->name('admin.servicecharge.expense.store');
+    Route::post('servicecharge/expense/{id}/update', [ServiceChargeController::class, 'updateExpense'])->name('admin.servicecharge.expense.update');
     Route::get('servicecharge/expense/{id}/delete', [ServiceChargeController::class, 'deleteExpense'])->name('admin.servicecharge.expense.delete');
 
     //===============================EXTRA PAYMENT (Admin/Manager)====================================
@@ -238,6 +239,7 @@ Route::middleware('auth.check')->group(function () {
     Route::get('totalReports', [ReportController::class, 'report'])->name('admin.total.report');
     Route::get('viewReports', [ReportController::class, 'view'])->name('admin.view.report');
     Route::get('report/downloadPdf/{one}/{two}', [ReportController::class, 'downloadPdf'])->name('admin.report.downloadPdf');
+    Route::get('report/downloadExcel/{one}/{two}', [ReportController::class, 'downloadExcel'])->name('admin.report.downloadExcel');
     // User report routes (backward compat and direct access)
     Route::get('report/viewReport', [ReportController::class, 'report'])->name('user.viewReport');
     Route::get('report/detailsReport', [ReportController::class, 'view'])->name('user.details.report');
