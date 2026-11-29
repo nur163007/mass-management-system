@@ -229,6 +229,7 @@ Route::middleware('auth.check')->group(function () {
     Route::get('foodAdvance/edit/{id}', [FoodAdvanceController::class, 'edit'])->name('admin.foodAdvance.edit');
     Route::post('foodAdvance/update', [FoodAdvanceController::class, 'update'])->name('admin.foodAdvance.update');
     Route::get('foodAdvance/view/{id}', [FoodAdvanceController::class, 'view'])->name('admin.foodAdvance.view');
+    Route::get('foodAdvance/approve/{id}', [FoodAdvanceController::class, 'approve'])->name('admin.foodAdvance.approve');
     Route::get('foodAdvance/delete/{id}', [FoodAdvanceController::class, 'delete'])->name('admin.foodAdvance.delete');
 
     //===============================TOTAL SUMMARY (Admin/Manager)====================================

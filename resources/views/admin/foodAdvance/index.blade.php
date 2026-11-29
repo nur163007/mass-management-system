@@ -462,7 +462,7 @@
                 }).then((result) => {
                     if (result.isConfirmed || result.value === true) {
                         $.ajax({
-                            url: "{{ url('admin/foodAdvance/approve') }}/" + id,
+                            url: "{{ url('foodAdvance/approve') }}/" + id,
                             type: 'GET',
                             dataType: 'json',
                             success: function(response) {

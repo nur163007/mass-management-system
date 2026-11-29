@@ -464,7 +464,7 @@
                 }).then((result) => {
                     if (result.isConfirmed || result.value === true) {
                         $.ajax({
-                            url: "<?php echo e(url('admin/foodAdvance/approve')); ?>/" + id,
+                            url: "<?php echo e(url('foodAdvance/approve')); ?>/" + id,
                             type: 'GET',
                             dataType: 'json',
                             success: function(response) {

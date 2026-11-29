@@ -100,6 +100,11 @@ class FoodAdvanceController extends Controller
     }
 
     public function approve($id){
+        // Only Super Admin / Manager may approve
+        if (!in_array(session('role'), [1, 2])) {
+            return response()->json(['message' => 'Only Super Admin or Manager can approve'], 403);
+        }
+
         $advance = FoodAdvance::findOrFail($id);
         
         if($advance->status == 1){
