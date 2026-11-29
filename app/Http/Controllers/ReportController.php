@@ -12,10 +12,6 @@ use Barryvdh\DomPDF\Facade\Pdf as PDF;
 class ReportController extends Controller
 {
     public function report(){
-        if (session('role') == 3) {
-            return app(\App\Http\Controllers\User\UserReportController::class)->index();
-        }
-
         $meals = DB::table('meals')
             ->select('meals.*')
             ->groupBy('month')
@@ -33,12 +29,6 @@ class ReportController extends Controller
     }
 
     public function view(Request $request){
-        if (session('role') == 3) {
-            return app(\App\Http\Controllers\User\UserReportController::class)->detailsReport($request);
-        }
-
-        // return ($request);
-
         $start_month = date('Y-m-d',strtotime($request->from_date));
         $finish_month = date('Y-m-d',strtotime($request->to_date));
 
@@ -108,14 +98,6 @@ class ReportController extends Controller
 
 
 public function downloadPdf($start_month,$finish_month){
-    if (session('role') == 3) {
-        return app(\App\Http\Controllers\User\UserReportController::class)->downloadPdf($start_month, $finish_month);
-    }
-
-// dd($start_month);
-    // $start_month = date('Y-m-d',strtotime($request->from_date));
-    // $finish_month = date('Y-m-d',strtotime($request->to_date));
-
     $mealStats = $this->calculateMealTotals($start_month, $finish_month);
     $total_meal = $mealStats['total_meal'];
     $memberMeals = $mealStats['member_meals'];
@@ -181,6 +163,10 @@ return $pdf->download('report.pdf');
 
     public function downloadExcel($start_month, $finish_month)
     {
+        if (!in_array(session('role'), [1, 2])) {
+            return redirect()->back()->with('error', 'Only Super Admin or Manager can download Excel reports.');
+        }
+
         return app(\App\Services\MonthlyExcelReportService::class)->download($start_month, $finish_month);
     }
 

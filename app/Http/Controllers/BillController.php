@@ -294,7 +294,7 @@ class BillController extends Controller
     public function view($id, Request $request)
     {
         if (session('role') == 3) {
-            return app(\App\Http\Controllers\User\UserBillController::class)->view($id);
+            return app(\App\Http\Controllers\User\UserBillController::class)->view($id, $request);
         }
 
         $bill = Bill::findOrFail($id);

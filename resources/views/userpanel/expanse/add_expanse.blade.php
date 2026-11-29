@@ -1,136 +1,348 @@
 @extends('admin.master')
 
-@section('heading', 'User add-expanse')
-@section('title', 'Expanse')
+@section('heading', 'Add Expanse')
+@section('title', 'Add Expanse')
+
+@section('custom_css')
+    <style>
+        .expanse-hero {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #334155 100%);
+            border-radius: 16px;
+            padding: 24px 28px;
+            color: #fff;
+            margin-bottom: 24px;
+            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.16);
+            position: relative;
+            overflow: hidden;
+        }
+        .expanse-hero::after {
+            content: '';
+            position: absolute;
+            right: -60px;
+            top: -60px;
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(56, 189, 248, 0.22) 0%, rgba(56, 189, 248, 0) 70%);
+            pointer-events: none;
+        }
+        .expanse-hero-title {
+            font-size: 1.55rem;
+            font-weight: 700;
+            margin: 0;
+            letter-spacing: -0.02em;
+        }
+        .expanse-hero-sub {
+            color: #cbd5e1;
+            font-size: 0.92rem;
+            margin: 4px 0 0;
+        }
+        .hero-action-btn {
+            background: rgba(255, 255, 255, 0.12);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            border-radius: 10px;
+            padding: 8px 15px;
+            font-weight: 600;
+            font-size: 0.875rem;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .hero-action-btn:hover {
+            background: rgba(255, 255, 255, 0.22);
+            color: #fff;
+            text-decoration: none;
+            transform: translateY(-1px);
+        }
+        .modern-card {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
+            overflow: hidden;
+        }
+        .modern-card-header {
+            padding: 18px 24px;
+            border-bottom: 1px solid #f1f5f9;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background: #fff;
+        }
+        .modern-card-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .live-total-pill {
+            background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+            border-radius: 999px;
+            padding: 7px 16px;
+            font-weight: 700;
+            font-size: 0.92rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .modern-label {
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .modern-input,
+        .modern-select {
+            height: 44px;
+            border-radius: 10px;
+            border: 1.5px solid #cbd5e1;
+            padding: 8px 14px;
+            font-size: 0.92rem;
+            color: #0f172a;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            background-color: #fff;
+        }
+        .modern-input:focus,
+        .modern-select:focus {
+            border-color: #0284c7;
+            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
+            outline: none;
+        }
+        .item-row-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 16px 16px 6px;
+            margin-bottom: 14px;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .item-row-card:hover {
+            border-color: #cbd5e1;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+        }
+        .row-action-btn {
+            height: 44px;
+            width: 44px;
+            border-radius: 10px;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.05rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .row-add-btn {
+            background: #0284c7;
+            color: #fff;
+            box-shadow: 0 4px 10px rgba(2, 132, 199, 0.25);
+        }
+        .row-add-btn:hover {
+            background: #0369a1;
+            transform: translateY(-1px);
+        }
+        .row-remove-btn {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+        .row-remove-btn:hover {
+            background: #fecaca;
+            color: #b91c1c;
+        }
+        .submit-expanse-btn {
+            background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+            border: none;
+            border-radius: 10px;
+            padding: 11px 28px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: #fff;
+            box-shadow: 0 6px 16px rgba(16, 185, 129, 0.25);
+            transition: all 0.2s ease;
+        }
+        .submit-expanse-btn:hover {
+            background: linear-gradient(135deg, #047857 0%, #059669 100%);
+            color: #fff;
+            transform: translateY(-1px);
+        }
+        .select2-container--bootstrap4 .select2-selection--single {
+            height: 44px !important;
+            border-radius: 10px !important;
+            border: 1.5px solid #cbd5e1 !important;
+            display: flex !important;
+            align-items: center !important;
+        }
+        .select2-container--bootstrap4 .select2-selection--single .select2-selection__rendered {
+            line-height: 42px !important;
+            padding-left: 12px !important;
+            color: #0f172a !important;
+        }
+        .select2-container--bootstrap4 .select2-selection--single .select2-selection__arrow {
+            height: 42px !important;
+        }
+    </style>
+@endsection
+
 @section('main-content')
     <section class="content">
         <div class="container-fluid">
-            <!-- Small boxes (Stat box) -->
-            <div class="card">
-                <div class="row">
-                    <div class="card-header col-md-6 col-6">
-                        <h3 class="font-weight-bolder">Add Expanse</h3>
-                    </div>
-                    <div class="card-header col-md-6 col-6 text-right">
-                        <a href="{{ route('user.viewExpanse') }}" class="viewall"><i class="fas fa-list"></i> All Expanse</a>
-                        <a href="{{ route('user.pending.expanse') }}" class="viewall"><i class="far fa-money-bill-alt"></i>
-                            Pending Expanse</a>
+            <div class="expanse-hero d-flex flex-wrap align-items-center justify-content-between" style="gap: 16px;">
+                <div>
+                    <h1 class="expanse-hero-title">
+                        <i class="fas fa-shopping-basket mr-2 text-info"></i> Add New Expanse
+                    </h1>
+                    <p class="expanse-hero-sub">Record your bazar items, weight, unit, and payment source cleanly.</p>
+                </div>
+                <div class="d-flex flex-wrap" style="gap: 10px;">
+                    <a href="{{ route('user.viewExpanse') }}" class="hero-action-btn">
+                        <i class="fas fa-list"></i> All Expanse
+                    </a>
+                    <a href="{{ route('user.pending.expanse') }}" class="hero-action-btn">
+                        <i class="far fa-clock"></i> Pending Expanse
+                    </a>
+                </div>
+            </div>
+
+            @include('admin.includes.message')
+
+            <div class="modern-card">
+                <div class="modern-card-header">
+                    <h3 class="modern-card-title">
+                        <i class="fas fa-receipt text-primary"></i> Expanse Entry Form
+                    </h3>
+                    <div class="live-total-pill">
+                        <i class="fas fa-calculator"></i>
+                        <span>Total:</span>
+                        <span id="live-total-amount">0.00 ৳</span>
                     </div>
                 </div>
-                @include('admin.includes.message')
-                <div class="card-body">
+
+                <div class="card-body p-4">
                     <form method="POST" enctype="multipart/form-data" id="form">
                         @csrf
-                        <div class="row">
+                        <div class="row mb-3">
                             <div class="form-group col-md-6">
-                                <label for="cost_bearer">Expanse Cost Will Be Paid By <span
-                                        class="text-danger">*</span></label>
-                                <select id="cost_bearer" class="custom-select" name="cost_bearer" required>
+                                <label for="cost_bearer" class="modern-label">
+                                    <i class="fas fa-wallet text-primary"></i>
+                                    Expanse Cost Will Be Paid By <span class="text-danger">*</span>
+                                </label>
+                                <select id="cost_bearer" class="custom-select modern-select" name="cost_bearer" required>
                                     <option value="">--select payment source--</option>
                                     <option value="food_advance">Food Advance (Meal Collection)</option>
                                     <option value="user">User Account (Will be deducted from my account)</option>
                                 </select>
                                 @if ($errors->has('cost_bearer'))
-                                    <p class="text-danger">{{ $errors->first('cost_bearer') }}</p>
+                                    <p class="text-danger small mt-1">{{ $errors->first('cost_bearer') }}</p>
                                 @endif
                             </div>
 
                             <div class="form-group col-md-6">
-                                <label for="date">Date</label>
-                                <input class="form-control" type="date" id="date" name="date">
-
+                                <label for="date" class="modern-label">
+                                    <i class="far fa-calendar-alt text-primary"></i> Date
+                                </label>
+                                <input class="form-control modern-input" type="date" id="date" name="date"
+                                    value="{{ date('Y-m-d') }}">
                                 @if ($errors->has('date'))
-                                    <p class="text-danger">{{ $errors->first('date') }}</p>
+                                    <p class="text-danger small mt-1">{{ $errors->first('date') }}</p>
                                 @endif
                             </div>
+                        </div>
 
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <span class="modern-label mb-0">
+                                <i class="fas fa-boxes text-info"></i> Expanse Items
+                            </span>
+                            <small class="text-muted">Tip: Type a new item name to quick-create it.</small>
+                        </div>
 
+                        <div id="voucher_details">
+                            <div class="item-row-card" id="row_1">
+                                <div class="row align-items-end">
+                                    <div class="form-group col-md-4">
+                                        <label for="item_name_id" class="modern-label">
+                                            Item Name <span class="text-danger">*</span>
+                                        </label>
+                                        <select id="item_name_id" class="custom-select select2bs4 item-select"
+                                            name="item_name_id[]" autocomplete="off" required>
+                                            <option value="">----select item----</option>
+                                            @foreach ($items as $item)
+                                                <option value="{{ $item->id }}"
+                                                    data-unit="{{ $item->unit ?? (strlen($item->item_description) <= 20 ? $item->item_description : '') }}">
+                                                    {{ $item->item_name }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                        @if ($errors->has('item_name_id'))
+                                            <p class="text-danger small mt-1">{{ $errors->first('item_name_id') }}</p>
+                                        @endif
+                                    </div>
 
-                            <div class="col-md-12">
-                                <div class="row">
-                                    <div class="col-md-12" id="voucher_details">
-                                        <div class="row" id="row_1">
+                                    <div class="form-group col-md-2">
+                                        <label for="unit" class="modern-label">Unit</label>
+                                        <input class="form-control modern-input unit-input" type="text" id="unit"
+                                            name="unit[]" placeholder="kg, pcs..." autocomplete="off">
+                                    </div>
 
-                                            <div class="form-group col-md-4">
-                                                <label for="item_name_id">Item Name <span
-                                                        class="text-danger">*</span></label>
-                                                <select id="item_name_id" class="custom-select select2bs4 item-select"
-                                                    name="item_name_id[]" autocomplete="off" required>
-                                                    <option value="">----select item----</option>
-                                                    @foreach ($items as $item)
-                                                        <option value="{{ $item->id }}"
-                                                            data-unit="{{ $item->unit ?? (strlen($item->item_description) <= 20 ? $item->item_description : '') }}">
-                                                            {{ $item->item_name }}</option>
-                                                    @endforeach
-                                                </select>
-                                                @if ($errors->has('item_name_id'))
-                                                    <p class="text-danger">{{ $errors->first('item_name_id') }}</p>
-                                                @endif
-                                            </div>
+                                    <div class="form-group col-md-2">
+                                        <label for="weight" class="modern-label">Weight</label>
+                                        <input class="form-control modern-input weight-input" type="text"
+                                            inputmode="decimal" id="weight" name="weight[]" placeholder="e.g. 1.5"
+                                            autocomplete="off">
+                                        @if ($errors->has('weight'))
+                                            <p class="text-danger small mt-1">{{ $errors->first('weight') }}</p>
+                                        @endif
+                                    </div>
 
-                                            <div class="form-group col-md-2">
-                                                <label for="unit">Unit</label>
-                                                <input class="form-control unit-input" type="text" id="unit"
-                                                    name="unit[]" placeholder="Unit (kg, pcs...)" autocomplete="off">
-                                            </div>
+                                    <div class="form-group col-md-3 col-10">
+                                        <label for="amount" class="modern-label">
+                                            Price <span class="text-danger">*</span>
+                                        </label>
+                                        <input class="form-control modern-input amount-input" type="number" step="any"
+                                            min="0" id="amount" name="amount[]" placeholder="Enter Price"
+                                            autocomplete="off" required>
+                                        @if ($errors->has('amount'))
+                                            <p class="text-danger small mt-1">{{ $errors->first('amount') }}</p>
+                                        @endif
+                                    </div>
 
-                                            <div class="form-group col-md-2">
-                                                <label for="weight">Weight</label>
-                                                <input class="form-control weight-input" type="text" inputmode="decimal"
-                                                    id="weight" name="weight[]" placeholder="e.g. 1.5"
-                                                    autocomplete="off">
-
-                                                @if ($errors->has('weight'))
-                                                    <p class="text-danger">{{ $errors->first('weight') }}</p>
-                                                @endif
-                                            </div>
-
-                                            <div class="form-group col-md-3 col-10">
-                                                <label for="amount">Price <span class="text-danger">*</span></label>
-                                                <input class="form-control" type="number" step="any" min="0"
-                                                    id="amount" name="amount[]" placeholder="Enter Price"
-                                                    autocomplete="off" required>
-
-                                                @if ($errors->has('amount'))
-                                                    <p class="text-danger">{{ $errors->first('amount') }}</p>
-                                                @endif
-                                            </div>
-
-                                            <div class="col-md-1 col-2 text-center">
-                                                <div class="form-group pt-4">
-                                                    <span style="font-size: 1.5em; color: Tomato; cursor: pointer;"
-                                                        id="addButton" title="Add More Item">
-                                                        <i class="far fa-plus-square fa-lg pt-3"></i>
-                                                    </span>
-                                                </div>
-                                            </div>
-
-                                        </div>
-
+                                    <div class="form-group col-md-1 col-2 text-right">
+                                        <button type="button" class="row-action-btn row-add-btn" id="addButton"
+                                            title="Add More Item">
+                                            <i class="fas fa-plus"></i>
+                                        </button>
                                     </div>
                                 </div>
                             </div>
-
                         </div>
-                        <input class="btn btn-success" type="submit" id="submit" name="submit" value="Submit">
+
+                        <div class="d-flex justify-content-end mt-3 pt-3 border-top">
+                            <button class="btn submit-expanse-btn" type="submit" id="submit" name="submit">
+                                <i class="fas fa-check-circle mr-2"></i> Submit Expanse
+                            </button>
+                        </div>
                     </form>
                 </div>
             </div>
-
-            <!-- /.row -->
-
-        </div><!-- /.container-fluid -->
+        </div>
     </section>
 @endsection
 
-{{-- data store with ajax --}}
 @section('custom_js')
-
     <script>
-        //Initialize Select2 Elements
-        $('.select2').select2()
+        $('.select2').select2();
 
-        // Store original item options
         var originalItems = {!! json_encode($items->pluck('item_name', 'id')->toArray()) !!};
         var originalItemIds = {!! json_encode($items->pluck('id')->toArray()) !!};
         var itemUnits = {!! json_encode(
@@ -139,9 +351,7 @@
             }),
         ) !!};
 
-        //Initialize Item Select2 Elements
         function initializeItemSelect2(selector) {
-            // Check if already initialized
             if ($(selector).hasClass('select2-hidden-accessible')) {
                 $(selector).select2('destroy');
             }
@@ -153,21 +363,29 @@
             });
         }
 
-        //Initialize Select2 Elements for items
+        function updateLiveTotal() {
+            var total = 0;
+            $('input[name="amount[]"]').each(function() {
+                var val = parseFloat($(this).val());
+                if (!isNaN(val) && val > 0) {
+                    total += val;
+                }
+            });
+            $('#live-total-amount').text(total.toFixed(2) + ' ৳');
+        }
+
         $('select[name="item_name_id[]"]').each(function() {
             initializeItemSelect2(this);
         });
-        //  SweetAlert2 
+
         const Toast = Swal.mixin({
             toast: true,
             position: 'top-end',
             icon: 'success',
-            showConfirmbutton: false,
+            showConfirmButton: false,
             timer: 3000
         });
 
-
-        // pass the csrf token for post method.
         $.ajaxSetup({
             headers: {
                 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
@@ -175,17 +393,15 @@
         });
 
         $(document).ready(function() {
+            $(document).on('input change', 'input[name="amount[]"]', updateLiveTotal);
 
-            // Handle item selection/create for all item dropdowns (using event delegation)
             $(document).on('select2:select', 'select[name="item_name_id[]"]', function(e) {
                 var data = e.params.data;
                 var itemId = data.id;
                 var itemName = data.text;
                 var $select = $(this);
 
-                // Check if it's a new item (not in original options)
                 if (itemId && !originalItemIds.includes(parseInt(itemId))) {
-                    // This is a new item, show SweetAlert
                     Swal.fire({
                         title: 'Create New Item?',
                         text: 'Do you want to create "' + itemName + '" as a new item?',
@@ -196,13 +412,7 @@
                         confirmButtonText: 'Yes, Create it!',
                         cancelButtonText: 'Cancel'
                     }).then((result) => {
-                        console.log('Item SweetAlert result:', result);
-                        console.log('isConfirmed:', result.isConfirmed);
-                        console.log('value:', result.value);
-
                         if (result.isConfirmed || result.value === true) {
-                            console.log('Creating item:', itemName);
-                            // Create item via AJAX (without category)
                             $.ajax({
                                 url: "{{ route('store.foodItem') }}",
                                 method: 'POST',
@@ -212,32 +422,23 @@
                                     food_category_id: null
                                 },
                                 success: function(response) {
-                                    console.log('Item creation response:', response);
                                     if (response && response.success) {
-                                        // Update original items
-                                        originalItems[response.item.id] = response.item
-                                            .item_name;
+                                        originalItems[response.item.id] = response.item.item_name;
                                         originalItemIds.push(response.item.id);
 
-                                        // Add new option to all item selects
-                                        $('select[name="item_name_id[]"]').each(
-                                            function() {
-                                                var $itemSelect = $(this);
+                                        $('select[name="item_name_id[]"]').each(function() {
+                                            var $itemSelect = $(this);
+                                            if ($itemSelect.find('option[value="' + response.item.id + '"]').length === 0) {
+                                                var newOption = new Option(
+                                                    response.item.item_name,
+                                                    response.item.id,
+                                                    false,
+                                                    false
+                                                );
+                                                $itemSelect.append(newOption);
+                                            }
+                                        });
 
-                                                // Only add if not already exists
-                                                if ($itemSelect.find(
-                                                        'option[value="' + response
-                                                        .item.id + '"]').length ===
-                                                    0) {
-                                                    var newOption = new Option(
-                                                        response.item.item_name,
-                                                        response.item.id, false,
-                                                        false);
-                                                    $itemSelect.append(newOption);
-                                                }
-                                            });
-
-                                        // Select the new item in current select
                                         $select.val(response.item.id).trigger('change');
 
                                         Toast.fire({
@@ -248,15 +449,11 @@
                                         $select.val('').trigger('change');
                                         Toast.fire({
                                             type: 'error',
-                                            title: response.message ||
-                                                'Failed to create item. Please try again.'
+                                            title: response.message || 'Failed to create item. Please try again.'
                                         });
                                     }
                                 },
-                                error: function(xhr, status, error) {
-                                    console.error('AJAX Error:', error);
-                                    console.error('Status:', status);
-                                    console.error('Response:', xhr.responseText);
+                                error: function() {
                                     $select.val('').trigger('change');
                                     Toast.fire({
                                         type: 'error',
@@ -265,8 +462,6 @@
                                 }
                             });
                         } else {
-                            // User cancelled, clear selection
-                            console.log('User cancelled item creation');
                             $select.val('').trigger('change');
                         }
                     });
@@ -285,40 +480,28 @@
                     processData: false,
                     method: "POST",
                     success: function(response) {
-                        // alert(response);
-                        // alert('successfully stored');
-
-
-                        // console.lo()
                         if (response == "success") {
                             Toast.fire({
                                 type: 'success',
                                 title: 'Expanse successfully saved.',
                             });
-                            // Redirect to expanse list after 1.5 seconds
                             setTimeout(function() {
-                                window.location.href =
-                                    "{{ route('user.viewExpanse') }}";
+                                window.location.href = "{{ route('user.viewExpanse') }}";
                             }, 1500);
                         } else {
                             $("#form")[0].reset();
+                            updateLiveTotal();
                         }
-
-                        //   msg ="<div class='alert alert-dark'>"+response+"</div>";
-                        // 	      $("#msg").html(msg);
                     },
-                    error: function(error) {
+                    error: function() {
                         Toast.fire({
                             type: 'error',
                             title: 'Something Error Found, Please try again.',
                         });
                     }
                 });
-
-
             });
 
-            // Auto-fill Unit when item is selected
             $(document).on('change select2:select', 'select[name="item_name_id[]"]', function(e) {
                 var itemId = (e.params && e.params.data) ? e.params.data.id : $(this).val();
                 var $row = $(this).closest('.row');
@@ -337,7 +520,6 @@
                 $unitInput.val(unit || '');
             });
 
-            // Enforce strictly fraction numbers only in weight input (digits and at most one decimal point, absolutely no text)
             $(document).on('input', '.weight-input', function() {
                 var val = $(this).val();
                 var clean = val.replace(/[^0-9.]/g, '');
@@ -351,24 +533,16 @@
             });
 
             $(document).on('keydown', '.weight-input', function(e) {
-                // Allow: backspace(8), tab(9), enter(13), escape(27), decimal point(110, 190)
                 if ([8, 9, 13, 27, 46, 110, 190].indexOf(e.keyCode) !== -1 ||
-                    // Allow: Ctrl+A, Ctrl+C, Ctrl+V, Ctrl+X
                     (e.ctrlKey === true || e.metaKey === true) ||
-                    // Allow: home, end, left, right, up, down
                     (e.keyCode >= 35 && e.keyCode <= 40)) {
-
-                    // Prevent more than one decimal point
-                    if ((e.keyCode === 110 || e.keyCode === 190 || e.key === '.') && $(this).val().indexOf(
-                            '.') !== -1) {
+                    if ((e.keyCode === 110 || e.keyCode === 190 || e.key === '.') && $(this).val().indexOf('.') !== -1) {
                         e.preventDefault();
                         return false;
                     }
                     return;
                 }
-                // Block any key that is not a numeric digit (0-9 from top row 48-57, or numpad 96-105)
-                if ((e.shiftKey || (e.keyCode < 48 || e.keyCode > 57)) && (e.keyCode < 96 || e.keyCode >
-                        105)) {
+                if ((e.shiftKey || (e.keyCode < 48 || e.keyCode > 57)) && (e.keyCode < 96 || e.keyCode > 105)) {
                     e.preventDefault();
                     return false;
                 }
@@ -403,55 +577,47 @@
                         '<option value="{{ $item->id }}" data-unit="{{ $item->unit ?? (strlen($item->item_description) <= 20 ? $item->item_description : '') }}">{{ $item->item_name }}</option>';
                 @endforeach
 
-                _dynamic_div = ` <div class="row" id="row_` + i + `">
+                var _dynamic_div = `<div class="item-row-card" id="row_` + i + `">
+                    <div class="row align-items-end">
+                        <div class="form-group col-md-4">
+                            <label class="modern-label">Item Name <span class="text-danger">*</span></label>
+                            <select class="custom-select select2bs4 item-select" name="item_name_id[]" autocomplete="off" required>
+                                ` + itemsOptions + `
+                            </select>
+                        </div>
 
-                    <div class="form-group col-md-4">
-                        <label for="item_name_id">Item Name <span class="text-danger">*</span></label>
-                        <select class="custom-select select2bs4 item-select" name="item_name_id[]" autocomplete="off" required>
-                            ` + itemsOptions + `
-                        </select>
-                    </div>
+                        <div class="form-group col-md-2">
+                            <label class="modern-label">Unit</label>
+                            <input class="form-control modern-input unit-input" type="text" name="unit[]" placeholder="kg, pcs..." autocomplete="off">
+                        </div>
 
-                    <div class="form-group col-md-2">
-                        <label for="unit">Unit</label>
-                        <input class="form-control unit-input" type="text" name="unit[]" placeholder="Unit (kg, pcs...)" autocomplete="off">
-                    </div>
+                        <div class="form-group col-md-2">
+                            <label class="modern-label">Weight</label>
+                            <input class="form-control modern-input weight-input" type="text" inputmode="decimal" name="weight[]" placeholder="e.g. 1.5" autocomplete="off">
+                        </div>
 
-                    <div class="form-group col-md-2">
-                        <label for="weight">Weight</label>
-                        <input class="form-control weight-input" type="text" inputmode="decimal" name="weight[]" placeholder="e.g. 1.5" autocomplete="off">
-                    </div>
+                        <div class="form-group col-md-3 col-10">
+                            <label class="modern-label">Price <span class="text-danger">*</span></label>
+                            <input class="form-control modern-input amount-input" type="number" step="any" min="0" name="amount[]" placeholder="Enter Price" autocomplete="off" required>
+                        </div>
 
-                    <div class="form-group col-md-3 col-10">
-                        <label for="amount">Price <span class="text-danger">*</span></label>
-                        <input class="form-control" type="number" step="any" min="0" name="amount[]" placeholder="Enter Price" autocomplete="off" required>
-                    </div>
-
-                    <div class="col-md-1 col-2 text-center">
-                        <div class="form-group pt-4">
-                            <span style="font-size: 1.2em; color: red; cursor: pointer;" class="btn_remove" id="` + i + `" title="Remove Item"> 
-                                <i class="far fa-trash-alt pt-3"></i>
-                            </span>
+                        <div class="form-group col-md-1 col-2 text-right">
+                            <button type="button" class="row-action-btn row-remove-btn btn_remove" id="` + i + `" title="Remove Item">
+                                <i class="far fa-trash-alt"></i>
+                            </button>
                         </div>
                     </div>
-
                 </div>`;
-                $('#voucher_details').append(_dynamic_div);
 
-                // Initialize Select2 for the new item dropdown
-                $('#row_' + i + ' .item-select').select2({
-                    theme: 'bootstrap4',
-                    tags: true,
-                    placeholder: '----select item----',
-                    allowClear: true
-                });
+                $('#voucher_details').append(_dynamic_div);
+                initializeItemSelect2('#row_' + i + ' .item-select');
             });
 
             $(document).on('click', '.btn_remove', function() {
                 var button_id = $(this).attr("id");
-                $('#row_' + button_id + '').remove();
+                $('#row_' + button_id).remove();
+                updateLiveTotal();
             });
-
         });
     </script>
 @endsection

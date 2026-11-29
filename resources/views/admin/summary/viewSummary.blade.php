@@ -213,13 +213,15 @@
                             Overall meal rate, member food consumption cost, advance payments, and net dues or cashback.
                         </p>
                     </div>
-                    <div>
-                        <a href="{{ route('admin.report.downloadExcel', ['one' => date('Y-m-01'), 'two' => date('Y-m-t')]) }}"
-                            class="btn btn-success font-weight-bold"
-                            style="border-radius: 10px; padding: 9px 18px; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);">
-                            <i class="far fa-file-excel mr-1"></i> Download Excel ({{ date('F') }})
-                        </a>
-                    </div>
+                    @if (in_array(session('role'), [1, 2]))
+                        <div>
+                            <a href="{{ route('admin.report.downloadExcel', ['one' => date('Y-m-01'), 'two' => date('Y-m-t')]) }}"
+                                class="btn btn-success font-weight-bold"
+                                style="border-radius: 10px; padding: 9px 18px; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);">
+                                <i class="far fa-file-excel mr-1"></i> Download Excel ({{ date('F') }})
+                            </a>
+                        </div>
+                    @endif
                 </div>
             </div>
 

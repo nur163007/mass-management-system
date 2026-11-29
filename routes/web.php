@@ -261,6 +261,8 @@ Route::middleware('auth.check')->group(function () {
     Route::get('user/meal/addMeal', function () { return redirect()->route('admin.add.meal'); })->name('user.addMeal');
     Route::get('user/meal/pendingMeal', function () { return redirect()->route('user.pendingMeal'); });
     Route::post('user/meal/storeMeal', [UserMealController::class, 'storeMeal'])->name('store.user.meal');
+    Route::get('user/meal/editMeal/{id}', [UserMealController::class, 'editMeal'])->name('user.editMeal');
+    Route::post('user/meal/updateMeal', [UserMealController::class, 'updateMeal'])->name('user.update.meal');
 
     //===============================USER PAYMENT (backward compat)====================================
     Route::get('user/payment/viewPayment', function () { return redirect()->route('admin.view.payment'); })->name('user.viewPayment');

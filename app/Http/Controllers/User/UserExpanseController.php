@@ -43,7 +43,7 @@ class UserExpanseController extends Controller
         $expanses=DB::table('expanse_details')
         ->join('food_items','expanse_details.item_name_id','food_items.id')
         ->join('expanses','expanse_details.invoice_no','expanses.invoice_no')
-        ->select('expanses.category_id','expanses.total_amount','expanses.status','expanses.member_id','food_items.item_name','expanse_details.*')
+        ->select('expanses.category_id','expanses.total_amount','expanses.status','expanses.member_id','expanses.cost_bearer','food_items.item_name','expanse_details.*')
         ->where('expanse_details.id',$id)
         ->where('expanses.member_id',session()->get('member_id'))
         ->where('expanses.status','0')
@@ -53,14 +53,18 @@ class UserExpanseController extends Controller
             return redirect()->route('user.viewExpanse')->with('error','Expanse not found or already approved.');
         }
 
+        $invoiceDetails = DB::table('expanse_details')
+            ->where('invoice_no', $expanses->invoice_no)
+            ->orderBy('id', 'asc')
+            ->get();
+
         $items= FoodItem::all();
-        return view('userpanel.expanse.edit_expanse',compact('expanses','items'));
+        return view('userpanel.expanse.edit_expanse',compact('expanses','invoiceDetails','items'));
     }
 
     public function updateExpanse(Request $request){
         $this->validate($request,[
             'item_name_id' => 'required',
-            'weight' => 'required',
             'amount' => 'required',
             'date' => 'required',
         ]);
@@ -82,13 +86,69 @@ class UserExpanseController extends Controller
         }
 
         $invoice = $expanses->invoice_no;
+        $ex_update = Expanse::findOrFail($expanse_check->id);
+
+        if (is_array($request->item_name_id)) {
+            $itemIds = $request->item_name_id;
+            $weights = $request->weight ?? [];
+            $units = $request->unit ?? [];
+            $amounts = $request->amount ?? [];
+            $total = 0;
+
+            DB::beginTransaction();
+            try {
+                ExpanseDetails::where('invoice_no', $invoice)
+                    ->where('member_id', session()->get('member_id'))
+                    ->delete();
+
+                $count = count($itemIds);
+                for ($i = 0; $i < $count; $i++) {
+                    if (empty($itemIds[$i])) {
+                        continue;
+                    }
+                    $rowAmount = (float) ($amounts[$i] ?? 0);
+                    $weightVal = $weights[$i] ?? '';
+                    $unitVal = isset($units[$i]) ? trim($units[$i]) : null;
+
+                    $detail = new ExpanseDetails;
+                    $detail->invoice_no = $invoice;
+                    $detail->member_id = session()->get('member_id');
+                    $detail->item_name_id = $itemIds[$i];
+                    $detail->weight = !empty($unitVal) && $weightVal !== '' ? ($weightVal . ' ' . $unitVal) : ($weightVal !== '' ? $weightVal : (!empty($unitVal) ? $unitVal : ''));
+                    $detail->unit = $unitVal;
+                    $detail->amount = $rowAmount;
+                    $detail->date = $date_convert;
+                    $detail->save();
+
+                    $total += $rowAmount;
+
+                    if (!empty($unitVal)) {
+                        $fItem = FoodItem::find($itemIds[$i]);
+                        if ($fItem && empty($fItem->unit)) {
+                            $fItem->unit = $unitVal;
+                            $fItem->save();
+                        }
+                    }
+                }
+
+                $ex_update->total_amount = $total;
+                $ex_update->date = $date_convert;
+                $ex_update->month = $month;
+                if ($request->filled('cost_bearer') && in_array($request->cost_bearer, ['food_advance', 'user'])) {
+                    $ex_update->cost_bearer = $request->cost_bearer;
+                }
+                $ex_update->save();
+
+                DB::commit();
+                return response()->json("success");
+            } catch (\Throwable $th) {
+                DB::rollBack();
+                return response()->json("error");
+            }
+        }
+
         $prev_amount = $expanses->amount;
-
-        $ex_all = DB::table('expanses')->where('invoice_no',$invoice)->first();
-        $ex_id = $ex_all->id;
-        $prev_total = $ex_all->total_amount;
-        $ex_update = Expanse::findOrFail($ex_id);
-
+        $prev_total = $expanse_check->total_amount;
         $update_total = 0;
         try {
             if($prev_amount == $request->amount){

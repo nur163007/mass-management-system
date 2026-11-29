@@ -237,10 +237,12 @@
                             Report calculates meals and expenses across the selected date range.
                         </div>
                         <div class="d-flex flex-wrap align-items-center" style="gap: 10px;">
-                            <button type="button" id="downloadExcelBtn" class="btn btn-outline-success font-weight-bold"
-                                style="border-radius: 10px; padding: 10px 20px;">
-                                <i class="far fa-file-excel mr-1"></i> Download Excel
-                            </button>
+                            @if (in_array(session('role'), [1, 2]))
+                                <button type="button" id="downloadExcelBtn" class="btn btn-outline-success font-weight-bold"
+                                    style="border-radius: 10px; padding: 10px 20px;">
+                                    <i class="far fa-file-excel mr-1"></i> Download Excel
+                                </button>
+                            @endif
                             <button type="submit" id="generate" name="submit" class="rp-submit-btn">
                                 <i class="fas fa-chart-bar"></i> Generate Report
                             </button>

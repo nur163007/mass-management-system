@@ -189,10 +189,12 @@
                         <a href="{{ route('admin.total.report') }}" class="rpd-hero-btn">
                             <i class="fas fa-sliders-h"></i> New Report
                         </a>
-                        <a href="{{ route('admin.report.downloadExcel', ['one' => $start_month, 'two' => $finish_month]) }}"
-                            class="rpd-hero-btn" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); border: none;">
-                            <i class="far fa-file-excel"></i> Download Excel
-                        </a>
+                        @if (in_array(session('role'), [1, 2]))
+                            <a href="{{ route('admin.report.downloadExcel', ['one' => $start_month, 'two' => $finish_month]) }}"
+                                class="rpd-hero-btn" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); border: none;">
+                                <i class="far fa-file-excel"></i> Download Excel
+                            </a>
+                        @endif
                         <a href="{{ route('user.report.downloadPdf', ['one' => $start_month, 'two' => $finish_month]) }}" class="rpd-hero-btn">
                             <i class="far fa-file-pdf text-danger"></i> Download PDF
                         </a>
