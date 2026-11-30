@@ -49,11 +49,11 @@
             </div>
           </div>
           <div class="input-group mb-3">
-            <input type="password" class="form-control" name="password" placeholder="Enter Your Password" autocomplete="off">
+            <input type="password" class="form-control" name="password" id="password" placeholder="Enter Your Password" autocomplete="off">
             <div class="input-group-append">
-              <div class="input-group-text">
-                <span class="fas fa-lock"></span>
-              </div>
+              <button type="button" class="input-group-text" id="passwordToggle" title="Show/Hide Password" tabindex="-1" aria-label="Show password">
+                <span class="fas fa-eye" id="passwordToggleIcon"></span>
+              </button>
             </div>
           </div>
           <div class="row">
@@ -93,6 +93,26 @@
 <script src="{{ asset('assets/admin/plugins/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
 <!-- AdminLTE App -->
 <script src="{{ asset('assets/admin/dist/js/adminlte.min.js') }}"></script>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    var toggle = document.getElementById('passwordToggle');
+    var input = document.getElementById('password');
+    var icon = document.getElementById('passwordToggleIcon');
+    if (toggle && input) {
+      toggle.addEventListener('click', function () {
+        var show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        if (icon) {
+          icon.classList.toggle('fa-eye', !show);
+          icon.classList.toggle('fa-eye-slash', show);
+        }
+        toggle.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+        toggle.setAttribute('title', show ? 'Hide Password' : 'Show Password');
+      });
+    }
+  });
+</script>
 
 </body>
 </html>

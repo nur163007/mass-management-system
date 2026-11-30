@@ -11,7 +11,13 @@ use Illuminate\Support\Facades\Session;
 class LoginController extends Controller
 {
     public function showLoginForm(){
-        
+
+        // Already logged in → don't show login again; go back to last intended/last page.
+        if (session()->has('member_id')) {
+            $intended = session('url.intended') ?: session('last_page');
+            return redirect($intended ?: route('dashboard'));
+        }
+
         return view('auth.login');
     }
 
@@ -43,7 +49,7 @@ class LoginController extends Controller
                                 return redirect('/')->with('error', 'Your account is not active, Please contact with manager.');
                             }
 
-                            return redirect()->route('dashboard');
+                            return redirect()->intended(route('dashboard')); // back to last intended page, else dashboard
                     }
 
                         else {

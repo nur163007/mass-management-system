@@ -19,11 +19,17 @@ class AuthCheck
     public function handle(Request $request, Closure $next)
     {
         if (!session()->has('member_id')) {
-            return redirect('/');
+            // Remember intended URL + last page so login can return here.
+            session(['last_page' => $request->fullUrl()]);
+            return redirect()->guest('/');
         }
+
+        // Track last visited page for "return to last page" on re-login.
+        session(['last_page' => $request->fullUrl()]);
 
         if (session('user_status') != 1) {
             session()->flush();
+            session(['url.intended' => $request->fullUrl(), 'last_page' => $request->fullUrl()]);
             return redirect('/')->with('error', 'Your account is not active. Please contact the manager.');
         }
 
