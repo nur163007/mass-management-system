@@ -834,6 +834,7 @@
                                             <th>Room</th>
                                             <th class="text-center">Meals</th>
                                             <th>Meal Cost</th>
+                                            <th>Rent/Utilities</th>
                                             <th>Total Cost</th>
                                             <th>Total Paid</th>
                                             <th>Net Balance</th>
@@ -858,8 +859,10 @@
 
                                                 </td>
                                                 <td>Tk. <?php echo e(number_format($mb['meal_cost'] ?? 0, 2)); ?></td>
+                                                <td>Tk.
+                                                    <?php echo e(number_format(($mb['rent_utilities'] ?? (($mb['room_rent'] ?? 0) + ($mb['bills_total'] ?? 0))), 2)); ?></td>
                                                 <td class="font-weight-bold">Tk.
-                                                    <?php echo e(number_format($mb['total_cost'] ?? 0, 2)); ?></td>
+                                                    <?php echo e(number_format((($mb['meal_cost'] ?? 0) + ($mb['rent_utilities'] ?? (($mb['room_rent'] ?? 0) + ($mb['bills_total'] ?? 0)))), 2)); ?></td>
                                                 <td class="text-success font-weight-bold">Tk.
                                                     <?php echo e(number_format($mb['total_payment'] ?? 0, 2)); ?></td>
                                                 <td>

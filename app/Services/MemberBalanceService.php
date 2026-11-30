@@ -198,6 +198,8 @@ class MemberBalanceService
             'room_rent' => AmountHelper::roundAmount($monthlyRent),
             'room_name' => $roomRent['room_name'],
             'bills_total' => AmountHelper::roundAmount($billsTotal),
+            // Rent + utilities (room rent + bills); total cost = meal cost + rent/utilities
+            'rent_utilities' => AmountHelper::roundAmount($monthlyRent + $billsTotal),
             'total_cost' => AmountHelper::roundAmount($totalCost),
             'total_payment' => AmountHelper::roundAmount($totalPayment),
             'meal_payment' => AmountHelper::roundAmount($mealPaymentTotal),
