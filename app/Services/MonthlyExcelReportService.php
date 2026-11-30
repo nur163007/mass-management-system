@@ -302,27 +302,49 @@ class MonthlyExcelReportService
         $sheet->getStyle($colLetter($calcNameCol) . $calcSubRow . ':' . $colLetter($calcDiffCol) . $calcSubRow)->applyFromArray($midGreenFill);
 
         $cRow = $calcSubRow + 1;
+
+        // Pre-compute KPI summary rows (filled in section 5 below).
+        $memberCount = $members->count();
+        $calcEndRowComputed = $calcSubRow + $memberCount;
+        $kpiStartRowComputed = $calcEndRowComputed + 2;
+
+        $calcDepColL = $colLetter($calcDepCol);
+        $calcCostColL = $colLetter($calcCostCol);
+        $calcDiffColL = $colLetter($calcDiffCol);
+        $depositTotalColL = $colLetter($depositTotalCol);
+
+        // Summary cells (Total Meal / Meal Rate) referenced by Cost + KPI formulas.
+        $totalMealCell = $calcDepColL . $kpiStartRowComputed;
+        $mealRateCell = $calcDepColL . ($kpiStartRowComputed + 1);
+
+        $memberIndex = 0;
         foreach ($members as $member) {
             $dep = $memberDepositTotals[$member->id] ?? 0.0;
             $mTotalMeal = $memberMealTotals[$member->id] ?? 0.0;
-            $cost = $mTotalMeal * $mealRate;
-            $diff = $dep - $cost;
+            $diff = $dep - ($mTotalMeal * $mealRate);
 
             $sheet->setCellValue($colLetter($calcNameCol) . $cRow, $member->full_name);
             $sheet->getStyle($colLetter($calcNameCol) . $cRow)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
 
-            $sheet->setCellValue($colLetter($calcDepCol) . $cRow, $dep);
-            $sheet->getStyle($colLetter($calcDepCol) . $cRow)->getNumberFormat()->setFormatCode('#,##0.00');
-            $sheet->getStyle($colLetter($calcDepCol) . $cRow)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
+            // member's total-meal cell in daily table; member's deposit-total cell in DEPOSIT table
+            $memberTotalMealCell = $colLetter($mealStartCol + $memberIndex + 1) . $mealTotalRow;
+            $memberDepositCell = $depositTotalColL . (3 + $memberIndex);
 
-            $sheet->setCellValue($colLetter($calcCostCol) . $cRow, $cost);
-            $sheet->getStyle($colLetter($calcCostCol) . $cRow)->getNumberFormat()->setFormatCode('#,##0.00');
-            $sheet->getStyle($colLetter($calcCostCol) . $cRow)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
+            // Deposit = deposit total value (absolute ref)
+            $sheet->setCellValue($calcDepColL . $cRow, '=' . $memberDepositCell);
+            $sheet->getStyle($calcDepColL . $cRow)->getNumberFormat()->setFormatCode('#,##0.00');
+            $sheet->getStyle($calcDepColL . $cRow)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
 
-            $sheet->setCellValue($colLetter($calcDiffCol) . $cRow, $diff);
-            $sheet->getStyle($colLetter($calcDiffCol) . $cRow)->getNumberFormat()->setFormatCode('#,##0.00');
-            $sheet->getStyle($colLetter($calcDiffCol) . $cRow)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
-            $sheet->getStyle($colLetter($calcDiffCol) . $cRow)->applyFromArray([
+            // Cost = Meal Rate * member total meal
+            $sheet->setCellValue($calcCostColL . $cRow, '=' . $mealRateCell . '*' . $memberTotalMealCell);
+            $sheet->getStyle($calcCostColL . $cRow)->getNumberFormat()->setFormatCode('#,##0.00');
+            $sheet->getStyle($calcCostColL . $cRow)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
+
+            // Calculation = Deposit - Cost
+            $sheet->setCellValue($calcDiffColL . $cRow, '=' . $calcDepColL . $cRow . '-' . $calcCostColL . $cRow);
+            $sheet->getStyle($calcDiffColL . $cRow)->getNumberFormat()->setFormatCode('#,##0.00');
+            $sheet->getStyle($calcDiffColL . $cRow)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
+            $sheet->getStyle($calcDiffColL . $cRow)->applyFromArray([
                 'fill' => [
                     'fillType' => Fill::FILL_SOLID,
                     'startColor' => ['rgb' => $diff >= 0 ? '6AA84F' : 'E06666'],
@@ -330,6 +352,7 @@ class MonthlyExcelReportService
                 'font' => ['bold' => true, 'color' => ['rgb' => '000000']],
             ]);
 
+            $memberIndex++;
             $cRow++;
         }
 
@@ -341,23 +364,35 @@ class MonthlyExcelReportService
         // 5. SUMMARY KPI BOXES (Total Meal, Meal Rate, Remaining Balance)
         // =========================================================
         $kpiStartRow = $calcEndRow + 2;
+        $calcDepColL = $colLetter($calcDepCol);
+
+        // total-meal range on the daily TOTAL row; bazer total cell; deposit total cell
+        $mealTotalStartColL = $colLetter($mealStartCol + 1);
+        $mealTotalEndColL = $colLetter($mealEndCol);
+        $mealTotalRange = $mealTotalStartColL . $mealTotalRow . ':' . $mealTotalEndColL . $mealTotalRow;
+        $bazerTotalCell = $colLetter($bazerAmountCol) . $bazerTotalRow;
+        $depositTotalCell = $colLetter($depositTotalCol) . $depositTotalRow;
+
+        // Total Meal = sum of member totals on the daily TOTAL row
         $sheet->setCellValue($colLetter($calcNameCol) . $kpiStartRow, 'Total Meal');
-        $sheet->setCellValue($colLetter($calcDepCol) . $kpiStartRow, $grandTotalMeal);
-        $sheet->getStyle($colLetter($calcDepCol) . $kpiStartRow)->getNumberFormat()->setFormatCode('#,##0.##');
+        $sheet->setCellValue($calcDepColL . $kpiStartRow, '=SUM(' . $mealTotalRange . ')');
+        $sheet->getStyle($calcDepColL . $kpiStartRow)->getNumberFormat()->setFormatCode('#,##0.##');
 
+        // Meal Rate = total bazar / total meal
+        $totalMealKpiCell = $calcDepColL . $kpiStartRow;
         $sheet->setCellValue($colLetter($calcNameCol) . ($kpiStartRow + 1), 'Meal Rate');
-        $sheet->setCellValue($colLetter($calcDepCol) . ($kpiStartRow + 1), $mealRate);
-        $sheet->getStyle($colLetter($calcDepCol) . ($kpiStartRow + 1))->getNumberFormat()->setFormatCode('#,##0.00');
+        $sheet->setCellValue($calcDepColL . ($kpiStartRow + 1), '=' . $bazerTotalCell . '/' . $totalMealKpiCell);
+        $sheet->getStyle($calcDepColL . ($kpiStartRow + 1))->getNumberFormat()->setFormatCode('#,##0.00');
 
-        $sheet->getStyle($colLetter($calcNameCol) . $kpiStartRow . ':' . $colLetter($calcDepCol) . ($kpiStartRow + 1))
+        $sheet->getStyle($colLetter($calcNameCol) . $kpiStartRow . ':' . $calcDepColL . ($kpiStartRow + 1))
             ->applyFromArray(array_merge($darkGreenFill, $thinBorder));
 
         $remRow = $kpiStartRow + 3;
-        $remainingBalance = $grandTotalDeposit - $totalBazer;
+        // Remaining Balance = total deposit - total bazar
         $sheet->setCellValue($colLetter($calcNameCol) . $remRow, 'Remaining Balance');
-        $sheet->setCellValue($colLetter($calcDepCol) . $remRow, $remainingBalance);
-        $sheet->getStyle($colLetter($calcDepCol) . $remRow)->getNumberFormat()->setFormatCode('#,##0.00');
-        $sheet->getStyle($colLetter($calcNameCol) . $remRow . ':' . $colLetter($calcDepCol) . $remRow)
+        $sheet->setCellValue($calcDepColL . $remRow, '=' . $depositTotalCell . '-' . $bazerTotalCell);
+        $sheet->getStyle($calcDepColL . $remRow)->getNumberFormat()->setFormatCode('#,##0.00');
+        $sheet->getStyle($colLetter($calcNameCol) . $remRow . ':' . $calcDepColL . $remRow)
             ->applyFromArray(array_merge($midGreenFill, $thinBorder));
 
         // =========================================================
