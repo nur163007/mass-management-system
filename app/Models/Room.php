@@ -34,5 +34,10 @@ class Room extends Model
     {
         return $this->hasMany(RoomMember::class);
     }
+
+    public function roomAdvances()
+    {
+        return $this->hasMany(RoomAdvance::class);
+    }
 }
 

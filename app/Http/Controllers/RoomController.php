@@ -102,8 +102,46 @@ class RoomController extends Controller
     public function show($id)
     {
         $this->roomRentService->syncRoomMembersRent();
-        $room = Room::with(['roomMembers.member'])->findOrFail($id);
+        $room = Room::with(['roomMembers.member', 'roomAdvances'])->findOrFail($id);
         return view('admin.room.show', compact('room'));
+    }
+
+    /**
+     * Refund an advance payment (room advance) without removing the member.
+     */
+    public function refundAdvance(Request $request, $id)
+    {
+        $this->validate($request, [
+            'refund_amount' => 'required|numeric|min:0',
+            'refund_date' => 'required|date',
+        ]);
+
+        $advance = \App\Models\RoomAdvance::findOrFail($id);
+
+        if ($advance->refunded) {
+            return redirect()->back()->with('error', 'This advance has already been refunded.');
+        }
+
+        DB::transaction(function () use ($advance, $request) {
+            $advance->update([
+                'refunded' => 1,
+                'refunded_date' => $request->refund_date,
+                'refunded_amount' => $request->refund_amount,
+            ]);
+
+            // Reduce the member's recorded advance by the refunded amount (floored at 0)
+            $roomMember = RoomMember::where('member_id', $advance->member_id)
+                ->where('room_id', $advance->room_id)
+                ->where('status', 1)
+                ->first();
+
+            if ($roomMember) {
+                $newAdvancePaid = max(0, (float) $roomMember->advance_paid - (float) $request->refund_amount);
+                $roomMember->update(['advance_paid' => $newAdvancePaid]);
+            }
+        });
+
+        return redirect()->back()->with('success', 'Advance payment refunded successfully.');
     }
 
     /**
