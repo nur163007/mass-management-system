@@ -361,13 +361,26 @@
                                 </td>
                                 <td style="text-align:center;white-space:nowrap;">
                                     <div style="display:flex;gap:6px;justify-content:center;align-items:center;">
+                                        {{-- Edit Advance Button --}}
+                                        @if($advance)
+                                        <button type="button"
+                                            class="btn-room-action btn-refund"
+                                            data-toggle="modal"
+                                            data-target="#editAdvanceModal{{ $advance->id }}"
+                                            title="Edit Room Advance"
+                                            style="white-space:nowrap;">
+                                            <i class="fas fa-edit" style="font-size:.85rem;"></i>
+                                        </button>
+                                        @endif
+
                                         {{-- Refund Button --}}
                                         @if($unrefundedAdvance && (float) $roomMember->advance_paid > 0)
                                         <button type="button"
                                             class="btn-room-action btn-refund"
                                             data-toggle="modal"
                                             data-target="#refundModal{{ $unrefundedAdvance->id }}"
-                                            title="Refund Advance">
+                                            title="Refund Advance"
+                                            style="white-space:nowrap;">
                                             <i class="fas fa-undo" style="font-size:.85rem;"></i>
                                         </button>
                                         @endif
@@ -468,6 +481,55 @@
     </div>
 </div>
 @endif
+@endforeach
+
+{{-- ── Edit Advance Modals (outside table) ── --}}
+@foreach($room->roomAdvances as $advance)
+<div class="modal fade" id="editAdvanceModal{{ $advance->id }}" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content" style="border-radius:16px;border:none;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.18);">
+            <form action="{{ route('admin.room.updateAdvance', $advance->id) }}" method="POST">
+                @csrf
+                <div class="modal-header" style="background:linear-gradient(135deg,#1e3a5f,#2563eb);border:none;padding:20px 24px;">
+                    <h5 class="modal-title" style="color:#fff;font-weight:700;font-size:1rem;">
+                        <i class="fas fa-edit mr-2"></i>Edit Room Advance
+                    </h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"
+                        style="color:#fff;opacity:.8;text-shadow:none;">&times;</button>
+                </div>
+                <div class="modal-body" style="padding:24px;">
+                    <div class="form-group mb-3">
+                        <label style="font-size:.82rem;font-weight:600;color:#374151;text-transform:uppercase;letter-spacing:.4px;">Advance Amount (Tk.)</label>
+                        <input type="number" step="0.01" min="0" name="amount"
+                            class="form-control"
+                            style="border-radius:10px;border:1.5px solid #cbd5e1;height:44px;"
+                            value="{{ $advance->amount }}" required>
+                    </div>
+                    <div class="form-group mb-3">
+                        <label style="font-size:.82rem;font-weight:600;color:#374151;text-transform:uppercase;letter-spacing:.4px;">Payment Date</label>
+                        <input type="date" name="payment_date"
+                            class="form-control"
+                            style="border-radius:10px;border:1.5px solid #cbd5e1;height:44px;"
+                            value="{{ $advance->payment_date ? $advance->payment_date->format('Y-m-d') : date('Y-m-d') }}" required>
+                    </div>
+                    <div class="form-group mb-0">
+                        <label style="font-size:.82rem;font-weight:600;color:#374151;text-transform:uppercase;letter-spacing:.4px;">Notes</label>
+                        <textarea name="notes" class="form-control" rows="2"
+                            style="border-radius:10px;border:1.5px solid #cbd5e1;">{{ $advance->notes }}</textarea>
+                    </div>
+                </div>
+                <div class="modal-footer" style="border:none;padding:16px 24px;background:#f8faff;">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal"
+                        style="border-radius:9px;padding:8px 20px;">Cancel</button>
+                    <button type="submit" class="btn btn-success"
+                        style="border-radius:9px;padding:8px 24px;font-weight:600;">
+                        <i class="fas fa-save mr-1"></i> Update Advance
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
 @endforeach
 
 @endsection

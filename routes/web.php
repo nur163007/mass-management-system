@@ -82,6 +82,7 @@ Route::middleware('auth.check')->group(function () {
     Route::get('room/{id}', [RoomController::class, 'show'])->name('admin.room.show');
     Route::post('room/remove/{memberId}', [RoomController::class, 'removeMember'])->name('admin.room.remove');
     Route::post('room/advance/{id}/refund', [RoomController::class, 'refundAdvance'])->name('admin.room.refundAdvance');
+    Route::post('room/advance/{id}/update', [RoomController::class, 'updateAdvance'])->name('admin.room.updateAdvance');
 
     //===============================BILL MANAGEMENT (Admin/Manager)====================================
     Route::get('bill', [BillController::class, 'index'])->name('admin.bill.index');

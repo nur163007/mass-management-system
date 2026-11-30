@@ -145,6 +145,44 @@ class RoomController extends Controller
     }
 
     /**
+     * Edit and update a room advance payment (amount, date, notes).
+     */
+    public function updateAdvance(Request $request, $id)
+    {
+        $this->validate($request, [
+            'amount' => 'required|numeric|min:0',
+            'payment_date' => 'required|date',
+            'notes' => 'nullable|string',
+        ]);
+
+        $advance = \App\Models\RoomAdvance::findOrFail($id);
+
+        DB::transaction(function () use ($advance, $request) {
+            $advance->update([
+                'amount' => $request->amount,
+                'payment_date' => $request->payment_date,
+                'notes' => $request->notes,
+                // Reset any refund: updating the advance makes refund amount 0 again.
+                'refunded' => 0,
+                'refunded_amount' => 0,
+                'refunded_date' => null,
+            ]);
+
+            // Keep the member's recorded advance in sync: whatever amount was entered is stored as-is.
+            $roomMember = RoomMember::where('member_id', $advance->member_id)
+                ->where('room_id', $advance->room_id)
+                ->where('status', 1)
+                ->first();
+
+            if ($roomMember) {
+                $roomMember->update(['advance_paid' => (float) $advance->amount]);
+            }
+        });
+
+        return redirect()->back()->with('success', 'Room advance updated successfully.');
+    }
+
+    /**
      * Initialize default rooms (one-time setup)
      */
     public function initializeRooms()
