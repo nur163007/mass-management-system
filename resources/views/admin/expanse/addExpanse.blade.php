@@ -181,6 +181,9 @@
         .select2-container--bootstrap4 .select2-selection--single .select2-selection__arrow {
             height: 42px !important;
             right: 10px !important;
+            top: 0 !important;
+            bottom: auto !important;
+            position: absolute !important;
         }
 
         /* Item Row Card */
