@@ -73,6 +73,7 @@ Route::middleware('auth.check')->group(function () {
     Route::post('member/updatemember', [AddmemberController::class, 'update'])->name('update.member');
     Route::get('member/memberStatus/{id}/{status}', [AddmemberController::class, 'memberStatus'])->name('memberStatus');
     Route::post('member/changeRole/{id}', [AddmemberController::class, 'changeRole'])->name('admin.member.changeRole');
+    Route::post('member/changePassword/{id}', [AddmemberController::class, 'changePassword'])->name('admin.member.changePassword');
 
     //===============================ROOM MANAGEMENT (Admin/Manager)====================================
     Route::get('room/initialize', [RoomController::class, 'initializeRooms'])->name('admin.room.initialize');

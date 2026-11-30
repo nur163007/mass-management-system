@@ -209,6 +209,28 @@ class AddmemberController extends Controller
     /**
      * Change member role (only Super Admin can change roles)
      */
+    /**
+     * Super Admin resets/updates a member's password (e.g. forgotten password).
+     */
+    public function changePassword(Request $request, $id)
+    {
+        // Only Super Admin (role_id = 1) may update another member's password
+        if (session('role') != 1) {
+            return response()->json(['error' => 'Only Super Admin can update member passwords.'], 403);
+        }
+
+        $this->validate($request, [
+            'new_pass' => 'required|string|min:4|confirmed',
+        ]);
+
+        $member = Member::findOrFail($id);
+        $member->password = Hash::make($request->new_pass);
+        $member->save();
+
+        return redirect()->route('admin.view-member')
+            ->with('success', 'Password updated successfully for ' . $member->full_name . '.');
+    }
+
     public function changeRole(Request $request, $id)
     {
         try {

@@ -487,6 +487,12 @@
                                                     class="btn btn-outline-info vm-action-btn mr-1" title="Edit Member">
                                                     <i class="fas fa-pencil-alt"></i>
                                                 </a>
+                                                <button type="button"
+                                                    class="btn btn-outline-warning vm-action-btn mr-1 text-nowrap"
+                                                    data-toggle="modal" data-target="#passwordModal{{ $member->id }}"
+                                                    title="Update Password">
+                                                    <i class="fas fa-key"></i>
+                                                </button>
                                                 <a href="{{ route('admin.delete', $member->id) }}"
                                                     class="btn btn-outline-danger vm-action-btn" title="Delete Member"
                                                     onclick="return confirm('Are you sure you want to delete this member?')">
@@ -504,6 +510,44 @@
 
         </div>
     </section>
+
+    {{-- Update Password Modals (Super Admin only) --}}
+    @if (session('role') == 1)
+    @foreach ($members as $member)
+    <div class="modal fade" id="passwordModal{{ $member->id }}" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content" style="border-radius:16px;border:none;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.18);">
+                <form action="{{ route('admin.member.changePassword', $member->id) }}" method="POST">
+                    @csrf
+                    <div class="modal-header" style="background:linear-gradient(135deg,#1e3a5f,#2563eb);border:none;padding:20px 24px;">
+                        <div>
+                            <h5 class="modal-title" style="color:#fff;font-weight:700;font-size:1rem;">
+                                <i class="fas fa-key mr-2"></i>Update Password
+                            </h5>
+                            <div style="color:rgba(255,255,255,.75);font-size:.82rem;margin-top:3px;">{{ $member->full_name }}</div>
+                        </div>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="color:#fff;opacity:.8;text-shadow:none;">&times;</button>
+                    </div>
+                    <div class="modal-body" style="padding:24px;">
+                        <div class="form-group mb-3">
+                            <label style="font-size:.82rem;font-weight:600;color:#374151;text-transform:uppercase;letter-spacing:.4px;">New Password</label>
+                            <input type="password" name="new_pass" class="form-control" style="border-radius:10px;border:1.5px solid #cbd5e1;height:44px;" placeholder="Enter new password" required minlength="4">
+                        </div>
+                        <div class="form-group mb-0">
+                            <label style="font-size:.82rem;font-weight:600;color:#374151;text-transform:uppercase;letter-spacing:.4px;">Confirm Password</label>
+                            <input type="password" name="new_pass_confirmation" class="form-control" style="border-radius:10px;border:1.5px solid #cbd5e1;height:44px;" placeholder="Re-enter new password" required minlength="4">
+                        </div>
+                    </div>
+                    <div class="modal-footer" style="border:none;padding:16px 24px;background:#f8faff;">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal" style="border-radius:9px;padding:8px 20px;">Cancel</button>
+                        <button type="submit" class="btn btn-success" style="border-radius:9px;padding:8px 24px;font-weight:600;"><i class="fas fa-save mr-1"></i> Update Password</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    @endforeach
+    @endif
 @endsection
 
 @section('custom_js')
