@@ -34,7 +34,7 @@ class ReportController extends Controller
         // Ensure the current month is selectable even if it has no records yet.
         if (!$meals->contains('month', $selectedMonth)) {
             $meals = $meals->concat([(object) ['month' => $selectedMonth]])
-                ->sortBy(function ($m) { return array_search($m->month, $months); })
+                ->sortBy(function ($m) use ($months) { return array_search($m->month, $months); })
                 ->values();
         }
 

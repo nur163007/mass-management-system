@@ -206,7 +206,7 @@
                                 </label>
                                 <select class="form-control select2bs4" name="month" required id="month">
                                     <option value="">-- Select Month --</option>
-                                    @foreach ($meals as $meal)
+                                    @foreach (($meals ?? []) as $meal)
                                         @php
                                             $displayMonth = $monthMap[$meal->month] ?? $meal->month;
                                         @endphp
