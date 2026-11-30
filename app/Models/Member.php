@@ -16,7 +16,7 @@ class Member extends Model
         'phone_no',
         'address',
         'email',
-        'password',
+        'password','remember_token',
         'photo',
         'nid_photo',
         'role_id',
@@ -26,7 +26,7 @@ class Member extends Model
     ];
 
     protected $hidden = [
-        'password',
+        'password','remember_token',
     ];
 
     // Relationships

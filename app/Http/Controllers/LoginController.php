@@ -6,6 +6,8 @@ use App\Models\Member;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Facades\Cookie;
+use Illuminate\Support\Str;
 
 
 class LoginController extends Controller
@@ -49,6 +51,14 @@ class LoginController extends Controller
                                 return redirect('/')->with('error', 'Your account is not active, Please contact with manager.');
                             }
 
+                            // Remember Me: persistent cookie + token so session-expiry/login restores this account.
+                            if ($request->boolean('remember')) {
+                                $token = Str::random(60);
+                                $user->remember_token = $token;
+                                $user->save();
+                                Cookie::queue(Cookie::make('remember_member', $user->id.'|'.$token, 60 * 24 * 30));
+                            }
+
                             return redirect()->intended(route('dashboard')); // back to last intended page, else dashboard
                     }
 
@@ -66,8 +76,11 @@ class LoginController extends Controller
                 
 
     public function userLogout(){
-        // dd("ok");
+        // Clear remember-me token + cookie
+        $mid = session()->get('member_id');
+        if ($mid) { Member::where('id', $mid)->update(['remember_token' => null]); }
         $forget = session()->flush();
+        Cookie::queue(Cookie::forget('remember_member'));
         // dd($forget);
         return redirect('/');
     }
