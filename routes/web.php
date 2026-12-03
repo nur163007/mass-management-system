@@ -163,9 +163,9 @@ Route::middleware('auth.check')->group(function () {
     Route::post('food/updateFoodItem', [FoodItemController::class, 'updateFoodItem'])->name('update.foodItem');
 
     //===============================MEAL (Unified — role-based inside controller)====================================
-    Route::get('meal/addMeal', [MealController::class, 'addMeal'])->name('admin.add.meal');
-    Route::post('meal/storeMeal', [MealController::class, 'storeMeal'])->name('store.meal');
     Route::get('meal/viewMeal', [MealController::class, 'viewMeal'])->name('admin.view.meal');
+    Route::post('meal/gridSave', [MealController::class, 'saveGridMeal'])->name('admin.meal.gridSave');
+    Route::post('meal/gridApprove', [MealController::class, 'approveGridPending'])->name('admin.meal.gridApprove');
     Route::get('meal/showMeal', [MealController::class, 'showMeal'])->name('admin.showMeal');
     Route::get('meal/deleteMeal/{id}', [MealController::class, 'deleteMeal'])->name('admin.deleteMeal');
     Route::get('meal/editMeal/{id}', [MealController::class, 'editMeal'])->name('admin.editMeal');
@@ -264,9 +264,7 @@ Route::middleware('auth.check')->group(function () {
     Route::get('user/meal/viewMeal', function (\Illuminate\Http\Request $request) {
         return redirect()->route('admin.view.meal', $request->query());
     })->name('user.viewMeal');
-    Route::get('user/meal/addMeal', function () { return redirect()->route('admin.add.meal'); })->name('user.addMeal');
     Route::get('user/meal/pendingMeal', function () { return redirect()->route('user.pendingMeal'); });
-    Route::post('user/meal/storeMeal', [UserMealController::class, 'storeMeal'])->name('store.user.meal');
     Route::get('user/meal/editMeal/{id}', [UserMealController::class, 'editMeal'])->name('user.editMeal');
     Route::post('user/meal/updateMeal', [UserMealController::class, 'updateMeal'])->name('user.update.meal');
 
@@ -315,7 +313,7 @@ Route::get('user/{any}', function ($any) {
     // Map some legacy user paths to new paths
     $map = [
         'meal/viewMeal'   => 'meal/viewMeal',
-        'meal/addMeal'    => 'meal/addMeal',
+        'meal/addMeal'    => 'meal/viewMeal',
         'payment/viewPayment' => 'payment/viewPayment',
         'payment/addPayment'  => 'payment/addPayment',
         'expanse/viewExpanse' => 'expanse/viewExpanse',

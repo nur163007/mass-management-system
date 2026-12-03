@@ -414,8 +414,8 @@
                             Real-time mess accounts, meals, and member financial overview.
                         </p>
                         <div class="quick-actions">
-                            <a href="{{ route('admin.add.meal') }}" class="quick-btn">
-                                <i class="fas fa-plus text-success"></i> Add Meal
+                            <a href="{{ route('admin.view.meal') }}" class="quick-btn">
+                                <i class="fas fa-utensils text-success"></i> Meal Sheet
                             </a>
                             <a href="{{ route('admin.add.expanse') }}" class="quick-btn">
                                 <i class="fas fa-shopping-basket text-danger"></i> Add Bazar

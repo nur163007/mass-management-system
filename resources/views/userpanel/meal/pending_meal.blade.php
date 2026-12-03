@@ -178,9 +178,6 @@
                     <p class="meal-hero-sub">Daily meal entries waiting for manager approval.</p>
                 </div>
                 <div class="d-flex flex-wrap" style="gap: 10px;">
-                    <a href="{{ route('user.addMeal') }}" class="hero-action-btn">
-                        <i class="fas fa-plus-circle"></i> Add Meal
-                    </a>
                     <a href="{{ route('user.viewMeal') }}" class="hero-action-btn">
                         <i class="fas fa-list"></i> All Meals
                     </a>

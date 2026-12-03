@@ -7,7 +7,7 @@
     <style>
         :root {
             --vm-radius: 16px;
-            --vm-transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            --vm-transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
         /* Hero Banner */
@@ -138,7 +138,7 @@
             flex-shrink: 0;
         }
 
-        /* Table Panel */
+        /* Panel */
         .vm-panel {
             background: #ffffff;
             border-radius: var(--vm-radius);
@@ -153,8 +153,10 @@
             background: #f8fafc;
             border-bottom: 1px solid #e2e8f0;
             display: flex;
+            flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
+            gap: 12px;
         }
 
         .vm-panel-title {
@@ -164,6 +166,404 @@
             margin: 0;
         }
 
+        .vm-toolbar {
+            padding: 14px 22px;
+            background: #ffffff;
+            border-bottom: 1px solid #f1f5f9;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .vm-filter-select {
+            height: 38px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 9px;
+            font-size: 0.88rem;
+            color: #0f172a;
+            padding: 4px 10px;
+            background: #fff;
+        }
+
+        .vm-save-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 13px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            background: #f1f5f9;
+            color: #475569;
+            border: 1px solid #e2e8f0;
+        }
+
+        .vm-save-status.is-saving {
+            background: #fef3c7;
+            color: #92400e;
+            border-color: #fde68a;
+        }
+
+        .vm-save-status.is-saved {
+            background: #dcfce7;
+            color: #166534;
+            border-color: #bbf7d0;
+        }
+
+        .vm-save-status.is-dirty {
+            background: #e0f2fe;
+            color: #0369a1;
+            border-color: #bae6fd;
+        }
+
+        .vm-save-status.is-error {
+            background: #fee2e2;
+            color: #b91c1c;
+            border-color: #fecaca;
+        }
+
+        /* Excel-Style Editable Matrix Grid */
+        .meal-grid-scroll {
+            max-height: 68vh;
+            overflow: auto;
+            position: relative;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .meal-grid-table {
+            width: max-content;
+            min-width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin: 0;
+            font-size: 0.82rem;
+        }
+
+        .meal-grid-table th,
+        .meal-grid-table td {
+            border-right: 1px solid #e2e8f0;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 6px 6px;
+            text-align: center;
+            vertical-align: middle;
+            white-space: nowrap;
+        }
+
+        /* Sticky Headers */
+        .meal-grid-table thead tr.grid-head-members th {
+            position: sticky;
+            top: 0;
+            z-index: 4;
+            background: #1e293b;
+            color: #ffffff;
+            height: 46px;
+            padding: 6px 10px;
+            font-weight: 700;
+            font-size: 0.84rem;
+            border-bottom: 1px solid #334155;
+            border-right: 1px solid #334155;
+        }
+
+        .meal-grid-table thead tr.grid-head-slots th {
+            position: sticky;
+            top: 46px;
+            z-index: 4;
+            height: 30px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.35px;
+            padding: 4px 4px;
+            border-bottom: 2px solid #cbd5e1;
+        }
+
+        .sub-col-b {
+            background: #fffbeb !important;
+            color: #92400e !important;
+            min-width: 64px;
+        }
+
+        .sub-col-l {
+            background: #f0f9ff !important;
+            color: #075985 !important;
+            min-width: 64px;
+        }
+
+        .sub-col-d {
+            background: #eef2ff !important;
+            color: #3730a3 !important;
+            min-width: 64px;
+        }
+
+        /* Sticky Date Column */
+        .meal-grid-table .grid-sticky-left {
+            position: sticky;
+            left: 0;
+            z-index: 3;
+            background: #ffffff;
+            min-width: 132px;
+            text-align: left;
+            padding: 6px 12px;
+            border-right: 2px solid #cbd5e1 !important;
+        }
+
+        .meal-grid-table thead tr.grid-head-members th.grid-sticky-left {
+            z-index: 6;
+            background: #0f172a;
+            color: #ffffff;
+            text-align: center;
+        }
+
+        .meal-grid-table tfoot td.grid-sticky-left {
+            z-index: 5;
+            background: #0f172a !important;
+            color: #ffffff !important;
+            font-weight: 700;
+        }
+
+        /* Member Group Separator */
+        .member-group-sep {
+            border-left: 2px solid #94a3b8 !important;
+        }
+
+        .meal-grid-table thead tr.grid-head-members th.member-group-sep {
+            border-left: 2px solid #475569 !important;
+        }
+
+        .member-head-badge {
+            display: inline-block;
+            margin-left: 4px;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: rgba(16, 185, 129, 0.22);
+            color: #6ee7b7;
+            font-size: 0.72rem;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .btn-member-edit-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 8px;
+            border-radius: 7px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            background: rgba(255, 255, 255, 0.12);
+            color: #e2e8f0;
+            font-size: 0.7rem;
+            font-weight: 700;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: all 0.15s ease;
+        }
+
+        .btn-member-edit-toggle:hover {
+            background: rgba(255, 255, 255, 0.24);
+            color: #ffffff;
+        }
+
+        .btn-member-edit-toggle.is-editing {
+            background: #f59e0b;
+            border-color: #fbbf24;
+            color: #0f172a;
+        }
+
+        .btn-member-edit-toggle.is-editing:hover {
+            background: #fbbf24;
+            color: #0f172a;
+        }
+
+        .btn-member-approve {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            padding: 3px 7px;
+            border-radius: 7px;
+            border: 1px solid rgba(16, 185, 129, 0.55);
+            background: rgba(16, 185, 129, 0.24);
+            color: #6ee7b7;
+            font-size: 0.7rem;
+            font-weight: 700;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: all 0.15s ease;
+        }
+
+        .btn-member-approve:hover {
+            background: #10b981;
+            color: #ffffff;
+        }
+
+        .meal-grid-table thead tr.grid-head-members th.is-own-member-head {
+            background: #1d4ed8 !important;
+        }
+
+        .grid-meal-input.is-other-member {
+            background: #f8fafc !important;
+            border-color: #e2e8f0 !important;
+            color: #94a3b8 !important;
+            cursor: not-allowed !important;
+        }
+
+        .grid-meal-input.is-other-member.has-val {
+            background: #f1f5f9 !important;
+            color: #475569 !important;
+        }
+
+        /* Past vs Forward Date Rows */
+        .meal-grid-table tbody tr.is-past td {
+            background: #f8fafc;
+        }
+
+        .meal-grid-table tbody tr.is-past td.grid-sticky-left {
+            background: #f1f5f9;
+        }
+
+        /* Today Row */
+        .meal-grid-table tbody tr.is-today td {
+            background: #f0fdf4;
+        }
+
+        .meal-grid-table tbody tr.is-today td.grid-sticky-left {
+            background: #dcfce7;
+        }
+
+        .meal-grid-table tbody tr:hover td {
+            background: #f1f5f9;
+        }
+
+        .meal-grid-table tbody tr:hover td.grid-sticky-left {
+            background: #e2e8f0;
+        }
+
+        /* Editable Input Cells */
+        .grid-meal-input {
+            width: 58px;
+            height: 31px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            text-align: center;
+            font-size: 0.83rem;
+            font-weight: 600;
+            color: #0f172a;
+            background: #ffffff;
+            padding: 2px 4px;
+            transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .grid-meal-input[readonly] {
+            background: #f1f5f9;
+            border-color: #e2e8f0;
+            color: #64748b;
+            cursor: not-allowed;
+        }
+
+        .grid-meal-input[readonly].has-val {
+            background: #e2f5ec;
+            border-color: #a7f3d0;
+            color: #047857;
+        }
+
+        .grid-meal-input[readonly].is-pending {
+            background: #fef6d8;
+            border-color: #fde68a;
+            color: #92400e;
+        }
+
+        .grid-meal-input.is-edit-unlocked {
+            background: #ffffff;
+            border: 1.5px dashed #f59e0b;
+            box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.14);
+        }
+
+        .grid-meal-input::-webkit-outer-spin-button,
+        .grid-meal-input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        .grid-meal-input[type=number] {
+            -moz-appearance: textfield;
+        }
+
+        .grid-meal-input:focus {
+            outline: none;
+            border-color: #2563eb;
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
+        }
+
+        .grid-meal-input.has-val {
+            background: #ecfdf5;
+            border-color: #34d399;
+            color: #065f46;
+        }
+
+        .grid-meal-input.is-pending {
+            background: #fffbeb;
+            border-color: #f59e0b;
+            color: #92400e;
+        }
+
+        .grid-meal-input.is-dirty {
+            border-color: #0284c7;
+            box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.2);
+        }
+
+        .grid-meal-input.just-saved {
+            border-color: #16a34a;
+            box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.25);
+        }
+
+        /* Day Total Column */
+        .grid-day-total-head {
+            background: #0f172a !important;
+            color: #ffffff !important;
+            min-width: 82px;
+            border-left: 2px solid #475569 !important;
+        }
+
+        .grid-day-total-cell {
+            font-weight: 800;
+            color: #1d4ed8;
+            background: #f8fafc;
+            border-left: 2px solid #94a3b8 !important;
+        }
+
+        /* Sticky Footer Totals */
+        .meal-grid-table tfoot tr.grid-foot-slots td {
+            position: sticky;
+            bottom: 34px;
+            z-index: 4;
+            background: #f1f5f9;
+            color: #0f172a;
+            font-weight: 700;
+            height: 34px;
+            border-top: 2px solid #94a3b8;
+        }
+
+        .meal-grid-table tfoot tr.grid-foot-members td {
+            position: sticky;
+            bottom: 0;
+            z-index: 4;
+            background: #e2e8f0;
+            color: #0f172a;
+            font-weight: 800;
+            height: 34px;
+            font-size: 0.86rem;
+        }
+
+        .grid-grand-total {
+            background: #065f46 !important;
+            color: #ffffff !important;
+            font-weight: 800 !important;
+            border-left: 2px solid #047857 !important;
+        }
+
+        /* Summary Table below */
         .vm-table-wrap {
             padding: 20px 22px;
         }
@@ -217,31 +617,6 @@
             transition: var(--vm-transition);
         }
 
-        .dataTables_wrapper .dataTables_filter input {
-            border-radius: 8px;
-            border: 1px solid #cbd5e1;
-            padding: 5px 10px;
-            margin-left: 8px;
-        }
-
-        .dataTables_wrapper .dataTables_length select {
-            border-radius: 8px;
-            border: 1px solid #cbd5e1;
-            padding: 4px 8px;
-        }
-
-        .vm-filter-bar {
-            padding: 16px 22px 0;
-        }
-
-        .vm-filter-select {
-            height: 40px;
-            border: 1.5px solid #cbd5e1;
-            border-radius: 0 10px 10px 0;
-            font-size: 0.9rem;
-            color: #0f172a;
-        }
-
         @media (max-width: 767px) {
             .vm-table-wrap {
                 padding: 12px !important;
@@ -252,15 +627,44 @@
 
 @section('main-content')
     @php
-        $totalMealRecords = count($meals);
-        $totalMealsSum = collect($meals)->sum('total_meal');
-        $approvedMealsCount = collect($meals)->where('status', 1)->count();
-        $pendingMealsCount = collect($meals)->where('status', 0)->count();
-        $monthMap = [
-            'Jan' => 'January', 'Feb' => 'February', 'Mar' => 'March', 'Apr' => 'April',
-            'May' => 'May', 'Jun' => 'June', 'Jul' => 'July', 'Aug' => 'August',
-            'Sep' => 'September', 'Oct' => 'October', 'Nov' => 'November', 'Dec' => 'December'
-        ];
+        $isManager = $isManager ?? in_array((int) session('role'), [1, 2], true);
+        $currentMemberId = $currentMemberId ?? (int) session('member_id');
+
+        $gridMonthNumber = array_search($gridMonth, $months, true) + 1;
+        $gridStartDate = sprintf('%04d-%02d-01', $year, $gridMonthNumber);
+        $gridEndDate = date('Y-m-t', strtotime($gridStartDate));
+        $todayStr = date('Y-m-d');
+        $hasPastDates = collect($dates)->contains(fn ($d) => $d < $todayStr);
+
+        // Initial grid totals
+        $initialGridTotal = 0.0;
+        $gridPendingCount = 0;
+        $memberPendingCounts = [];
+        $myTotalMeals = 0.0;
+        $myApprovedCount = 0;
+        $myPendingCount = 0;
+
+        foreach ($dates as $dStr) {
+            foreach ($activeMembers as $mem) {
+                $cell = $mealGrid[$mem->id][$dStr] ?? null;
+                if ($cell) {
+                    $cellSum = (float) $cell['breakfast'] + (float) $cell['lunch'] + (float) $cell['dinner'];
+                    $initialGridTotal += $cellSum;
+                    if ((int) $cell['status'] === 0) {
+                        $gridPendingCount++;
+                        $memberPendingCounts[$mem->id] = ($memberPendingCounts[$mem->id] ?? 0) + 1;
+                    }
+                    if ((int) $mem->id === $currentMemberId) {
+                        $myTotalMeals += $cellSum;
+                        if ((int) $cell['status'] === 1) {
+                            $myApprovedCount++;
+                        } else {
+                            $myPendingCount++;
+                        }
+                    }
+                }
+            }
+        }
     @endphp
 
     <section class="content">
@@ -271,19 +675,27 @@
                 <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center">
                     <div class="mb-3 mb-md-0">
                         <h3 class="vm-hero-title">
-                            <i class="fas fa-hamburger mr-2 text-warning"></i> Monthly Meal Records
+                            <i class="fas fa-hamburger mr-2 text-warning"></i>
+                            {{ $isManager ? "Monthly Meal Sheet ({$gridMonth} {$year})" : "My Meals ({$gridMonth} {$year})" }}
                         </h3>
                         <p class="vm-hero-sub">
-                            Monitor member-wise monthly meal counts, approval status, and export meal summary PDFs.
+                            @if ($isManager)
+                                Enter daily Breakfast, Lunch &amp; Dinner counts directly per member — changes auto-save and match the Excel report sheet.
+                            @else
+                                Add or edit your own daily Breakfast, Lunch &amp; Dinner counts. Other members are read-only; pending entries can be edited until approved by manager.
+                            @endif
                         </p>
                     </div>
                     <div class="d-flex flex-wrap align-items-center" style="gap: 10px;">
-                        <a href="{{ route('admin.add.meal') }}" class="vm-hero-btn">
-                            <i class="fas fa-plus-circle"></i> Add Meal
-                        </a>
-                        <a href="{{ route('admin.meal.downloadPdf') }}" class="vm-hero-btn-alt">
-                            <i class="far fa-file-pdf text-danger"></i> Download PDF
-                        </a>
+                        @if ($isManager)
+                            <a href="{{ route('admin.report.downloadExcel', ['one' => $gridStartDate, 'two' => $gridEndDate]) }}"
+                                class="vm-hero-btn-alt">
+                                <i class="far fa-file-excel text-success"></i> Download Excel
+                            </a>
+                            <a href="{{ route('admin.meal.downloadPdf') }}" class="vm-hero-btn-alt">
+                                <i class="far fa-file-pdf text-danger"></i> Download PDF
+                            </a>
+                        @endif
                     </div>
                 </div>
             </div>
@@ -292,138 +704,351 @@
 
             <!-- Summary Stat Cards -->
             <div class="row mb-4">
-                <div class="col-md-4 col-sm-6 mb-3 mb-md-0">
-                    <div class="vm-stat-card">
-                        <div>
-                            <div class="vm-stat-label">Total Meals Logged</div>
-                            <div class="vm-stat-value text-success">{{ number_format($totalMealsSum, 1) }}</div>
-                        </div>
-                        <div class="vm-stat-icon" style="background: #ecfdf5; color: #059669;">
-                            <i class="fas fa-utensils"></i>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-4 col-sm-6 mb-3 mb-md-0">
-                    <div class="vm-stat-card">
-                        <div>
-                            <div class="vm-stat-label">Approved Entries</div>
-                            <div class="vm-stat-value text-primary">{{ $approvedMealsCount }}</div>
-                        </div>
-                        <div class="vm-stat-icon" style="background: #eef2ff; color: #4f46e5;">
-                            <i class="fas fa-check-circle"></i>
+                @if ($isManager)
+                    <div class="col-md-4 col-sm-6 mb-3 mb-md-0">
+                        <div class="vm-stat-card">
+                            <div>
+                                <div class="vm-stat-label">{{ $gridMonth }} {{ $year }} Total Meals</div>
+                                <div class="vm-stat-value text-success" id="kpiGridTotalMeals">{{ number_format($initialGridTotal, 1) }}</div>
+                            </div>
+                            <div class="vm-stat-icon" style="background: #ecfdf5; color: #059669;">
+                                <i class="fas fa-utensils"></i>
+                            </div>
                         </div>
                     </div>
-                </div>
-                <div class="col-md-4 col-12">
-                    <div class="vm-stat-card">
-                        <div>
-                            <div class="vm-stat-label">Pending Approval</div>
-                            <div class="vm-stat-value text-warning">{{ $pendingMealsCount }}</div>
-                        </div>
-                        <div class="vm-stat-icon" style="background: #fffbeb; color: #d97706;">
-                            <i class="fas fa-clock"></i>
+                    <div class="col-md-4 col-sm-6 mb-3 mb-md-0">
+                        <div class="vm-stat-card">
+                            <div>
+                                <div class="vm-stat-label">Active Members</div>
+                                <div class="vm-stat-value text-primary">{{ count($activeMembers) }}</div>
+                            </div>
+                            <div class="vm-stat-icon" style="background: #eef2ff; color: #4f46e5;">
+                                <i class="fas fa-users"></i>
+                            </div>
                         </div>
                     </div>
-                </div>
+                    <div class="col-md-4 col-12">
+                        <div class="vm-stat-card">
+                            <div>
+                                <div class="vm-stat-label">Pending Approval ({{ $gridMonth }})</div>
+                                <div class="vm-stat-value text-warning" id="kpiGridPendingCount">{{ $gridPendingCount }}</div>
+                            </div>
+                            <div class="vm-stat-icon" style="background: #fffbeb; color: #d97706;">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                        </div>
+                    </div>
+                @else
+                    <div class="col-md-4 col-sm-6 mb-3 mb-md-0">
+                        <div class="vm-stat-card">
+                            <div>
+                                <div class="vm-stat-label">My {{ $gridMonth }} Total Meals</div>
+                                <div class="vm-stat-value text-success" id="kpiMyTotalMeals">{{ number_format($myTotalMeals, 1) }}</div>
+                                <div class="small text-muted mt-1">Mess total: <strong id="kpiGridTotalMeals">{{ number_format($initialGridTotal, 1) }}</strong></div>
+                            </div>
+                            <div class="vm-stat-icon" style="background: #ecfdf5; color: #059669;">
+                                <i class="fas fa-utensils"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 col-sm-6 mb-3 mb-md-0">
+                        <div class="vm-stat-card">
+                            <div>
+                                <div class="vm-stat-label">My Approved Entries</div>
+                                <div class="vm-stat-value text-primary">{{ $myApprovedCount }}</div>
+                            </div>
+                            <div class="vm-stat-icon" style="background: #eef2ff; color: #4f46e5;">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 col-12">
+                        <div class="vm-stat-card">
+                            <div>
+                                <div class="vm-stat-label">My Pending Entries</div>
+                                <div class="vm-stat-value text-warning" id="kpiMyPendingCount">{{ $myPendingCount }}</div>
+                            </div>
+                            <div class="vm-stat-icon" style="background: #fffbeb; color: #d97706;">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                        </div>
+                    </div>
+                @endif
             </div>
 
-            <!-- Meals Table Panel -->
+            <!-- Interactive Daily Meal Grid (Date x Member [Breakfast | Lunch | Dinner]) -->
             <div class="vm-panel">
                 <div class="vm-panel-head">
                     <h5 class="vm-panel-title">
-                        <i class="fas fa-table text-primary mr-2"></i> Member Meal Summary
+                        <i class="fas fa-th text-success mr-2"></i> Daily Meal Entry Grid &mdash; {{ $gridMonth }} {{ $year }}
                     </h5>
-                    <span class="badge badge-light border text-muted px-3 py-1" style="border-radius: 50px;">
-                        {{ $totalMealRecords }} Records
-                    </span>
+                    <div class="d-flex flex-wrap align-items-center" style="gap: 10px;">
+                        <span id="gridSaveStatus" class="vm-save-status">
+                            <i class="fas fa-check-circle text-success"></i> Ready
+                        </span>
+                        @if ($isManager && $gridPendingCount > 0)
+                            <button type="button" id="approveAllPendingBtn" class="btn btn-warning btn-sm font-weight-bold px-3"
+                                style="border-radius: 9px; height: 34px; color: #0f172a;">
+                                <i class="fas fa-check-double mr-1"></i> Approve Pending ({{ $gridPendingCount }})
+                            </button>
+                        @endif
+                        <button type="button" id="saveAllGridBtn" class="btn btn-success btn-sm font-weight-bold px-3"
+                            style="border-radius: 9px; height: 34px;">
+                            <i class="fas fa-save mr-1"></i> Save Changes
+                        </button>
+                    </div>
                 </div>
 
-                <div class="vm-filter-bar">
-                    <form method="GET" action="{{ route('admin.view.meal') }}" id="monthFilterForm" class="mb-3">
-                        <div class="row align-items-center">
-                            <div class="col-md-5 col-sm-8 col-12">
-                                <div class="input-group">
-                                    <div class="input-group-prepend">
-                                        <span class="input-group-text bg-dark text-white font-weight-bold"
-                                            style="border-radius: 10px 0 0 10px; border: none;">
-                                            <i class="fas fa-calendar-alt mr-2"></i> Month
-                                        </span>
-                                    </div>
-                                    <select name="month" id="monthFilter" class="form-control vm-filter-select"
-                                        onchange="document.getElementById('monthFilterForm').submit()">
-                                        <option value="">All Months</option>
-                                        @foreach ($months as $m)
-                                            <option value="{{ $m }}" {{ ($month ?? '') === $m ? 'selected' : '' }}>{{ $m }}</option>
-                                        @endforeach
-                                    </select>
-                                    @if (!empty($month))
-                                        <div class="input-group-append">
-                                            <a href="{{ route('admin.view.meal') }}" class="btn btn-outline-secondary"
-                                                style="border-radius: 0 10px 10px 0;" title="Show all months">
-                                                <i class="fas fa-times"></i>
-                                            </a>
-                                        </div>
-                                    @endif
-                                </div>
-                            </div>
+                <div class="vm-toolbar">
+                    <form method="GET" action="{{ route('admin.view.meal') }}" id="monthFilterForm"
+                        class="d-flex flex-wrap align-items-center mb-0" style="gap: 10px;">
+                        <div class="d-flex align-items-center" style="gap: 6px;">
+                            <label for="monthFilter" class="mb-0 font-weight-bold text-muted small">Month:</label>
+                            <select name="month" id="monthFilter" class="vm-filter-select"
+                                onchange="document.getElementById('monthFilterForm').submit()">
+                                @foreach ($months as $m)
+                                    <option value="{{ $m }}" {{ ($gridMonth ?? '') === $m ? 'selected' : '' }}>{{ $m }}</option>
+                                @endforeach
+                            </select>
                         </div>
+
+                        <div class="d-flex align-items-center" style="gap: 6px;">
+                            <label for="yearFilter" class="mb-0 font-weight-bold text-muted small">Year:</label>
+                            <select name="year" id="yearFilter" class="vm-filter-select"
+                                onchange="document.getElementById('monthFilterForm').submit()">
+                                @foreach ($availableYears as $yr)
+                                    <option value="{{ $yr }}" {{ (int)$year === (int)$yr ? 'selected' : '' }}>{{ $yr }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        @if ($gridMonth === date('F') && (int)$year === (int)date('Y'))
+                            <button type="button" id="jumpToTodayBtn" class="btn btn-outline-primary btn-sm font-weight-bold"
+                                style="border-radius: 9px; height: 38px;">
+                                <i class="fas fa-crosshairs mr-1"></i> Today
+                            </button>
+                        @endif
                     </form>
+
+                    <div class="text-muted small">
+                        @if ($isManager)
+                            <span class="mr-3"><i class="fas fa-lock text-secondary mr-1"></i>Past dates: Read-only (click member <strong>Edit</strong> to unlock)</span>
+                        @else
+                            <span class="mr-3"><i class="fas fa-user-check text-primary mr-1"></i>Only your column is editable until approved</span>
+                        @endif
+                        <span class="mr-3"><span style="display:inline-block;width:10px;height:10px;background:#ecfdf5;border:1px solid #34d399;border-radius:3px;"></span> Approved</span>
+                        <span class="mr-3"><span style="display:inline-block;width:10px;height:10px;background:#fffbeb;border:1px solid #f59e0b;border-radius:3px;"></span> Pending</span>
+                        <span>Step: <strong>0.5</strong> (max <strong>10.5</strong>)</span>
+                    </div>
                 </div>
 
-                <div class="vm-table-wrap">
-                    <div class="table-responsive">
-                        <table id="all-category" class="table vm-table">
+                @if ($activeMembers->count() > 0)
+                    <div class="meal-grid-scroll" id="mealGridScroll">
+                        <table class="meal-grid-table" id="mealGridTable">
                             <thead>
-                                <tr>
-                                    <th>SL NO</th>
-                                    <th>Member's Name</th>
-                                    <th>Total Meal</th>
-                                    <th>Month</th>
-                                    <th>Status</th>
-                                    <th class="text-center">Action</th>
+                                <tr class="grid-head-members">
+                                    <th rowspan="2" class="grid-sticky-left">Date</th>
+                                    @foreach ($activeMembers as $member)
+                                        @php
+                                            $isOwnCol = ((int) $member->id === $currentMemberId);
+                                            $canToggleEdit = $hasPastDates && ($isManager || $isOwnCol);
+                                            $memPendingCnt = $memberPendingCounts[$member->id] ?? 0;
+                                        @endphp
+                                        <th colspan="3"
+                                            class="member-group-sep {{ (!$isManager && $isOwnCol) ? 'is-own-member-head' : '' }}"
+                                            title="{{ $member->full_name }}">
+                                            <div class="d-flex align-items-center justify-content-between" style="gap: 6px;">
+                                                <div class="d-flex align-items-center" style="gap: 4px; min-width: 0;">
+                                                    @if ($isManager)
+                                                        <a href="{{ route('admin.mealDetails', $member->id) }}" class="text-white text-truncate"
+                                                            style="text-decoration: none;" title="View {{ $member->full_name }} meal details">
+                                                            {{ $member->full_name }}
+                                                        </a>
+                                                    @elseif ($isOwnCol)
+                                                        <a href="{{ route('user.detailsMeal', [$member->id, $gridMonth]) }}" class="text-white text-truncate"
+                                                            style="text-decoration: none;" title="View my {{ $gridMonth }} meal details">
+                                                            {{ $member->full_name }} (You)
+                                                        </a>
+                                                    @else
+                                                        <span class="text-truncate">{{ $member->full_name }}</span>
+                                                    @endif
+                                                    <span class="member-head-badge member-head-total" data-member="{{ $member->id }}">0.0</span>
+                                                </div>
+                                                <div class="d-flex align-items-center" style="gap: 4px;">
+                                                    @if ($isManager && $memPendingCnt > 0)
+                                                        <button type="button"
+                                                            class="btn-member-approve"
+                                                            data-member="{{ $member->id }}"
+                                                            data-member-name="{{ $member->full_name }}"
+                                                            title="Approve {{ $memPendingCnt }} pending meal(s) for {{ $member->full_name }}">
+                                                            <i class="fas fa-check"></i> ({{ $memPendingCnt }})
+                                                        </button>
+                                                    @endif
+                                                    @if ($canToggleEdit)
+                                                        <button type="button"
+                                                            class="btn-member-edit-toggle"
+                                                            data-member="{{ $member->id }}"
+                                                            data-member-name="{{ $member->full_name }}"
+                                                            data-editing="0"
+                                                            title="Turn on edit mode for past dates ({{ $member->full_name }})">
+                                                            <i class="fas fa-edit"></i> Edit
+                                                        </button>
+                                                    @endif
+                                                </div>
+                                            </div>
+                                        </th>
+                                    @endforeach
+                                    <th rowspan="2" class="grid-day-total-head">Day Total</th>
+                                </tr>
+                                <tr class="grid-head-slots">
+                                    @foreach ($activeMembers as $member)
+                                        <th class="sub-col-b member-group-sep" title="Breakfast">Breakfast</th>
+                                        <th class="sub-col-l" title="Lunch">Lunch</th>
+                                        <th class="sub-col-d" title="Dinner">Dinner</th>
+                                    @endforeach
                                 </tr>
                             </thead>
-                            <tbody id="tbody">
-                                @foreach ($meals as $details)
+                            <tbody>
+                                @foreach ($dates as $dStr)
                                     @php
-                                        $displayMonth = $monthMap[$details->month] ?? $details->month;
+                                        $isToday = $dStr === $todayStr;
+                                        $isPast = $dStr < $todayStr;
+                                        $carbonDate = \Carbon\Carbon::parse($dStr);
                                     @endphp
-                                    <tr>
-                                        <td class="text-muted font-weight-bold">{{ $loop->iteration }}</td>
-                                        <td>
-                                            <strong class="text-dark">{{ $details->full_name }}</strong>
+                                    <tr class="{{ $isToday ? 'is-today' : ($isPast ? 'is-past' : '') }}" data-date="{{ $dStr }}" id="{{ $isToday ? 'todayGridRow' : '' }}">
+                                        <td class="grid-sticky-left">
+                                            <div class="d-flex align-items-center justify-content-between" style="gap: 6px;">
+                                                <span class="font-weight-bold text-dark">{{ $carbonDate->format('d/m/Y') }}</span>
+                                                <span class="badge {{ $isToday ? 'badge-success' : ($isPast ? 'badge-secondary' : 'badge-light border text-muted') }}"
+                                                    style="font-size: 0.68rem;">
+                                                    @if ($isPast)
+                                                        <i class="fas fa-lock mr-1" style="font-size: 0.6rem;"></i>
+                                                    @endif
+                                                    {{ $isToday ? 'Today' : $carbonDate->format('D') }}
+                                                </span>
+                                            </div>
                                         </td>
-                                        <td>
-                                            <span class="font-weight-bold text-success">{{ number_format((float)$details->total_meal, 1) }}</span>
-                                        </td>
-                                        <td>
-                                            <span class="badge badge-light border px-2 py-1" style="border-radius: 6px;">{{ $displayMonth }}</span>
-                                        </td>
-                                        <td>
-                                            @if ($details->status == 1)
-                                                <span class="badge badge-success px-2 py-1" style="border-radius: 6px;">Approved</span>
-                                            @else
-                                                <span class="badge badge-warning px-2 py-1" style="border-radius: 6px;">Pending</span>
-                                            @endif
-                                        </td>
-                                        <td class="text-center text-nowrap" style="width: 110px">
-                                            <a href="{{ route('admin.mealDetails', $details->members_id) }}"
-                                                class="btn btn-outline-info vm-action-btn" title="View Meal Details">
-                                                <i class="fas fa-eye"></i>
-                                            </a>
-                                            @if (in_array(session('role'), [1, 2]))
-                                                <a href="{{ route('admin.mealDetails', $details->members_id) }}"
-                                                    class="btn btn-outline-primary vm-action-btn ml-1" title="Edit Meals">
-                                                    <i class="fas fa-pencil-alt"></i>
-                                                </a>
-                                            @endif
-                                        </td>
+
+                                        @foreach ($activeMembers as $member)
+                                            @php
+                                                $isOwnCol = ((int) $member->id === $currentMemberId);
+                                                $cell = $mealGrid[$member->id][$dStr] ?? null;
+                                                $hasRow = $cell['has_row'] ?? false;
+                                                $isPending = $cell && (int)$cell['status'] === 0;
+                                                $isApproved = $cell && (int)$cell['status'] === 1;
+                                                $bVal = $cell ? (float)$cell['breakfast'] : 0.0;
+                                                $lVal = $cell ? (float)$cell['lunch'] : 0.0;
+                                                $dVal = $cell ? (float)$cell['dinner'] : 0.0;
+
+                                                if ($isManager) {
+                                                    $isCellReadonly = $isPast;
+                                                    $dataPast = $isPast ? '1' : '0';
+                                                    $dataApprovedLock = '0';
+                                                    $otherMemberClass = '';
+                                                } elseif (!$isOwnCol) {
+                                                    $isCellReadonly = true;
+                                                    $dataPast = '0';
+                                                    $dataApprovedLock = '1';
+                                                    $otherMemberClass = 'is-other-member';
+                                                } else {
+                                                    $otherMemberClass = '';
+                                                    if ($isApproved) {
+                                                        $isCellReadonly = true;
+                                                        $dataPast = '0';
+                                                        $dataApprovedLock = '1';
+                                                    } elseif ($isPending) {
+                                                        // Pending own entries stay editable until approved by manager
+                                                        $isCellReadonly = false;
+                                                        $dataPast = $isPast ? '1' : '0';
+                                                        $dataApprovedLock = '0';
+                                                    } else {
+                                                        $isCellReadonly = $isPast;
+                                                        $dataPast = $isPast ? '1' : '0';
+                                                        $dataApprovedLock = '0';
+                                                    }
+                                                }
+
+                                                $lockHint = '';
+                                                if (!$isManager && !$isOwnCol) {
+                                                    $lockHint = ' (Read-only)';
+                                                } elseif (!$isManager && $isApproved) {
+                                                    $lockHint = ' (Approved — Locked)';
+                                                } elseif ($isCellReadonly && $isPast) {
+                                                    $lockHint = ' (Locked — click Edit on member column)';
+                                                } elseif ($isPending) {
+                                                    $lockHint = ' (Pending Approval)';
+                                                }
+                                            @endphp
+                                            <td class="member-group-sep">
+                                                <input type="number" step="0.5" min="0" max="10.5"
+                                                    class="grid-meal-input {{ $otherMemberClass }} {{ $isPending ? 'is-pending' : ($bVal > 0 ? 'has-val' : '') }}"
+                                                    data-member="{{ $member->id }}"
+                                                    data-date="{{ $dStr }}"
+                                                    data-slot="breakfast"
+                                                    data-past="{{ $dataPast }}"
+                                                    data-approved-lock="{{ $dataApprovedLock }}"
+                                                    value="{{ ($hasRow || $bVal > 0) ? number_format($bVal, 1, '.', '') : '' }}"
+                                                    placeholder="0"
+                                                    {{ $isCellReadonly ? 'readonly tabindex=-1' : '' }}
+                                                    title="{{ $member->full_name }} • {{ $carbonDate->format('d M') }} • Breakfast{{ $lockHint }}">
+                                            </td>
+                                            <td>
+                                                <input type="number" step="0.5" min="0" max="10.5"
+                                                    class="grid-meal-input {{ $otherMemberClass }} {{ $isPending ? 'is-pending' : ($lVal > 0 ? 'has-val' : '') }}"
+                                                    data-member="{{ $member->id }}"
+                                                    data-date="{{ $dStr }}"
+                                                    data-slot="lunch"
+                                                    data-past="{{ $dataPast }}"
+                                                    data-approved-lock="{{ $dataApprovedLock }}"
+                                                    value="{{ ($hasRow || $lVal > 0) ? number_format($lVal, 1, '.', '') : '' }}"
+                                                    placeholder="0"
+                                                    {{ $isCellReadonly ? 'readonly tabindex=-1' : '' }}
+                                                    title="{{ $member->full_name }} • {{ $carbonDate->format('d M') }} • Lunch{{ $lockHint }}">
+                                            </td>
+                                            <td>
+                                                <input type="number" step="0.5" min="0" max="10.5"
+                                                    class="grid-meal-input {{ $otherMemberClass }} {{ $isPending ? 'is-pending' : ($dVal > 0 ? 'has-val' : '') }}"
+                                                    data-member="{{ $member->id }}"
+                                                    data-date="{{ $dStr }}"
+                                                    data-slot="dinner"
+                                                    data-past="{{ $dataPast }}"
+                                                    data-approved-lock="{{ $dataApprovedLock }}"
+                                                    value="{{ ($hasRow || $dVal > 0) ? number_format($dVal, 1, '.', '') : '' }}"
+                                                    placeholder="0"
+                                                    {{ $isCellReadonly ? 'readonly tabindex=-1' : '' }}
+                                                    title="{{ $member->full_name }} • {{ $carbonDate->format('d M') }} • Dinner{{ $lockHint }}">
+                                            </td>
+                                        @endforeach
+
+                                        <td class="grid-day-total-cell" data-date="{{ $dStr }}">0.0</td>
                                     </tr>
                                 @endforeach
                             </tbody>
+                            <tfoot>
+                                <tr class="grid-foot-slots">
+                                    <td class="grid-sticky-left">TOTAL</td>
+                                    @foreach ($activeMembers as $member)
+                                        <td class="member-group-sep slot-total" data-member="{{ $member->id }}" data-slot="breakfast">0.0</td>
+                                        <td class="slot-total" data-member="{{ $member->id }}" data-slot="lunch">0.0</td>
+                                        <td class="slot-total" data-member="{{ $member->id }}" data-slot="dinner">0.0</td>
+                                    @endforeach
+                                    <td class="grid-grand-total" id="gridGrandTotal">0.0</td>
+                                </tr>
+                                <tr class="grid-foot-members">
+                                    <td class="grid-sticky-left">MEMBER TOTAL</td>
+                                    @foreach ($activeMembers as $member)
+                                        <td colspan="3" class="member-group-sep member-foot-total" data-member="{{ $member->id }}">0.0</td>
+                                    @endforeach
+                                    <td class="grid-grand-total" id="gridGrandTotalMemberRow">0.0</td>
+                                </tr>
+                            </tfoot>
                         </table>
                     </div>
-                </div>
+                @else
+                    <div class="p-4 text-center text-muted">
+                        No active members found to display in the meal grid.
+                    </div>
+                @endif
             </div>
 
         </div>
@@ -432,25 +1057,412 @@
 
 @section('custom_js')
     <script>
-        var base_url = window.location.origin;
-
         const Toast = Swal.mixin({
             toast: true,
             position: 'top-end',
             icon: 'success',
             showConfirmButton: false,
-            timer: 3000
+            timer: 2500
         });
 
+        $.ajaxSetup({
+            headers: {
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            }
+        });
+
+        const IS_MANAGER = @json($isManager);
+        const CURRENT_MEMBER_ID = @json((int) $currentMemberId);
+        const GRID_MONTH = @json($gridMonth);
+        const GRID_YEAR = @json((int) $year);
+
+        var dirtyPairs = {};
+        var isSaving = false;
+
+        function setGridStatus(state, text) {
+            var $el = $('#gridSaveStatus');
+            $el.removeClass('is-saving is-saved is-dirty is-error');
+            if (state === 'saving') {
+                $el.addClass('is-saving').html('<i class="fas fa-spinner fa-spin"></i> ' + text);
+            } else if (state === 'saved') {
+                $el.addClass('is-saved').html('<i class="fas fa-check-circle"></i> ' + text);
+            } else if (state === 'dirty') {
+                $el.addClass('is-dirty').html('<i class="fas fa-pen"></i> ' + text);
+            } else if (state === 'error') {
+                $el.addClass('is-error').html('<i class="fas fa-exclamation-triangle"></i> ' + text);
+            } else {
+                $el.html('<i class="fas fa-check-circle text-success"></i> ' + text);
+            }
+        }
+
+        function parseCellVal(raw) {
+            if (raw === '' || raw === null || raw === undefined) return 0;
+            var num = parseFloat(raw);
+            return isNaN(num) ? 0 : num;
+        }
+
+        function recalculateGridTotals() {
+            var slotTotals = {};     // slotTotals[memberId][slot]
+            var memberTotals = {};   // memberTotals[memberId]
+            var dayTotals = {};      // dayTotals[date]
+            var grandTotal = 0;
+
+            $('#mealGridTable .grid-meal-input').each(function() {
+                var $inp = $(this);
+                var memberId = $inp.data('member');
+                var dateStr = $inp.data('date');
+                var slot = $inp.data('slot');
+                var val = parseCellVal($inp.val());
+
+                if (!slotTotals[memberId]) {
+                    slotTotals[memberId] = { breakfast: 0, lunch: 0, dinner: 0 };
+                    memberTotals[memberId] = 0;
+                }
+                if (!dayTotals[dateStr]) {
+                    dayTotals[dateStr] = 0;
+                }
+
+                slotTotals[memberId][slot] += val;
+                memberTotals[memberId] += val;
+                dayTotals[dateStr] += val;
+                grandTotal += val;
+
+                if (!$inp.hasClass('is-pending')) {
+                    if (val > 0) {
+                        $inp.addClass('has-val');
+                    } else {
+                        $inp.removeClass('has-val');
+                    }
+                }
+            });
+
+            // Update Day Totals
+            $('#mealGridTable .grid-day-total-cell').each(function() {
+                var d = $(this).data('date');
+                $(this).text((dayTotals[d] || 0).toFixed(1));
+            });
+
+            // Update Footer Slot Totals
+            $('#mealGridTable .slot-total').each(function() {
+                var m = $(this).data('member');
+                var s = $(this).data('slot');
+                var t = (slotTotals[m] && slotTotals[m][s]) ? slotTotals[m][s] : 0;
+                $(this).text(t.toFixed(1));
+            });
+
+            // Update Member Totals (header badge & footer row)
+            $('#mealGridTable .member-head-total, #mealGridTable .member-foot-total').each(function() {
+                var m = $(this).data('member');
+                $(this).text((memberTotals[m] || 0).toFixed(1));
+            });
+
+            // Update Grand Totals & Top KPI card
+            $('#gridGrandTotal').text(grandTotal.toFixed(1));
+            $('#gridGrandTotalMemberRow').text(grandTotal.toFixed(1));
+            $('#kpiGridTotalMeals').text(grandTotal.toFixed(1));
+            if (!IS_MANAGER && $('#kpiMyTotalMeals').length) {
+                $('#kpiMyTotalMeals').text((memberTotals[CURRENT_MEMBER_ID] || 0).toFixed(1));
+            }
+        }
+
+        function collectPairEntry(memberId, dateStr) {
+            var $rowInputs = $('#mealGridTable .grid-meal-input[data-member="' + memberId + '"][data-date="' + dateStr + '"]');
+            var b = 0, l = 0, d = 0;
+            $rowInputs.each(function() {
+                var slot = $(this).data('slot');
+                var val = parseCellVal($(this).val());
+                if (slot === 'breakfast') b = val;
+                if (slot === 'lunch') l = val;
+                if (slot === 'dinner') d = val;
+            });
+            return {
+                member_id: memberId,
+                date: dateStr,
+                breakfast: b,
+                lunch: l,
+                dinner: d
+            };
+        }
+
+        function saveGridEntries(entries, $inputsToFlash) {
+            if (!entries.length) return;
+            isSaving = true;
+            setGridStatus('saving', 'Saving...');
+
+            $.ajax({
+                url: "{{ route('admin.meal.gridSave') }}",
+                method: "POST",
+                data: { entries: entries },
+                success: function(res) {
+                    isSaving = false;
+                    entries.forEach(function(e) {
+                        var key = e.member_id + '|' + e.date;
+                        delete dirtyPairs[key];
+                        var $pairInputs = $('#mealGridTable .grid-meal-input[data-member="' + e.member_id + '"][data-date="' + e.date + '"]');
+                        var rowSum = (parseFloat(e.breakfast) || 0) + (parseFloat(e.lunch) || 0) + (parseFloat(e.dinner) || 0);
+                        $pairInputs.removeClass('is-dirty');
+                        if (res.status === 0 && rowSum > 0) {
+                            $pairInputs.addClass('is-pending').removeClass('has-val');
+                        } else {
+                            $pairInputs.removeClass('is-pending').addClass('just-saved');
+                            setTimeout(function() {
+                                $pairInputs.removeClass('just-saved');
+                            }, 1200);
+                        }
+                    });
+
+                    recalculateGridTotals();
+
+                    if ($('#kpiMyPendingCount').length && !IS_MANAGER) {
+                        var myPendingDates = {};
+                        $('#mealGridTable .grid-meal-input.is-pending[data-member="' + CURRENT_MEMBER_ID + '"]').each(function() {
+                            myPendingDates[$(this).data('date')] = true;
+                        });
+                        $('#kpiMyPendingCount').text(Object.keys(myPendingDates).length);
+                    }
+
+                    if (Object.keys(dirtyPairs).length === 0) {
+                        setGridStatus('saved', res.status === 0 ? 'Saved (Pending Approval)' : 'All Saved');
+                    } else {
+                        setGridStatus('dirty', Object.keys(dirtyPairs).length + ' unsaved');
+                    }
+
+                    if ($inputsToFlash === true) {
+                        Toast.fire({
+                            type: 'success',
+                            title: res.message || 'Meals saved successfully.'
+                        });
+                    }
+                },
+                error: function(xhr) {
+                    isSaving = false;
+                    setGridStatus('error', 'Save failed');
+                    var msg = 'Failed to save meal entry.';
+                    if (xhr.responseJSON && xhr.responseJSON.errors) {
+                        msg = Object.values(xhr.responseJSON.errors).flat().join('<br>');
+                    } else if (xhr.responseJSON && xhr.responseJSON.error) {
+                        msg = xhr.responseJSON.error;
+                    }
+                    Toast.fire({
+                        type: 'error',
+                        title: msg
+                    });
+                }
+            });
+        }
+
         $(function() {
-            if (!$.fn.DataTable.isDataTable('#all-category')) {
-                $("#all-category").DataTable({
-                    responsive: false,
-                    autoWidth: false,
-                    lengthChange: true,
-                    pageLength: 25
+            // Initialize grid state
+            $('#mealGridTable .grid-meal-input').each(function() {
+                $(this).data('prev-val', $(this).val());
+            });
+            recalculateGridTotals();
+
+            // Per-member Edit Mode toggle for past dates (never unlocks approved-locked cells)
+            $(document).on('click', '.btn-member-edit-toggle', function() {
+                var $btn = $(this);
+                var memberId = $btn.data('member');
+                var memberName = $btn.data('member-name');
+                var isEditing = String($btn.attr('data-editing')) === '1';
+                var $pastInputs = $('#mealGridTable .grid-meal-input[data-member="' + memberId + '"][data-past="1"][data-approved-lock="0"]');
+
+                if (!isEditing) {
+                    $btn.attr('data-editing', '1').addClass('is-editing')
+                        .html('<i class="fas fa-unlock"></i> Done')
+                        .attr('title', 'Lock past dates for ' + memberName);
+                    $pastInputs.prop('readonly', false).removeAttr('tabindex').addClass('is-edit-unlocked');
+                    if ($pastInputs.length) {
+                        $pastInputs.first().focus();
+                    }
+                    Toast.fire({
+                        type: 'info',
+                        icon: 'info',
+                        title: 'Edit mode enabled for ' + memberName + ' past dates.'
+                    });
+                } else {
+                    $btn.attr('data-editing', '0').removeClass('is-editing')
+                        .html('<i class="fas fa-edit"></i> Edit')
+                        .attr('title', 'Turn on edit mode for past dates (' + memberName + ')');
+                    $pastInputs.prop('readonly', true).attr('tabindex', '-1').removeClass('is-edit-unlocked');
+                    Toast.fire({
+                        type: 'success',
+                        title: memberName + ' past dates locked.'
+                    });
+                }
+            });
+
+            // Manager approval (single member or all pending in displayed month)
+            function approvePendingMeals(memberId, label) {
+                Swal.fire({
+                    title: 'Approve pending meals?',
+                    text: 'Approve all pending entries for ' + label + ' in ' + GRID_MONTH + ' ' + GRID_YEAR + '?',
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonColor: '#10b981',
+                    cancelButtonColor: '#64748b',
+                    confirmButtonText: 'Yes, approve'
+                }).then(function(result) {
+                    if (result.isConfirmed || result.value === true) {
+                        $.ajax({
+                            url: "{{ route('admin.meal.gridApprove') }}",
+                            method: "POST",
+                            data: {
+                                month: GRID_MONTH,
+                                year: GRID_YEAR,
+                                member_id: memberId || ''
+                            },
+                            success: function(res) {
+                                Toast.fire({
+                                    type: 'success',
+                                    title: res.message || 'Pending meals approved.'
+                                });
+                                setTimeout(function() {
+                                    window.location.reload();
+                                }, 600);
+                            },
+                            error: function(xhr) {
+                                Toast.fire({
+                                    type: 'error',
+                                    title: (xhr.responseJSON && xhr.responseJSON.error) ? xhr.responseJSON.error : 'Approval failed.'
+                                });
+                            }
+                        });
+                    }
                 });
             }
+
+            $(document).on('click', '#approveAllPendingBtn', function() {
+                approvePendingMeals(null, 'all members');
+            });
+
+            $(document).on('click', '.btn-member-approve', function() {
+                approvePendingMeals($(this).data('member'), $(this).data('member-name'));
+            });
+
+            // Prevent mouse wheel from accidentally changing focused number inputs
+            $(document).on('wheel', '#mealGridTable .grid-meal-input', function() {
+                if (document.activeElement === this) {
+                    $(this).blur();
+                }
+            });
+
+            // Focus remembers previous valid value (skip selection when read-only)
+            $(document).on('focus', '#mealGridTable .grid-meal-input', function() {
+                if ($(this).prop('readonly')) {
+                    $(this).blur();
+                    return;
+                }
+                $(this).data('prev-val', $(this).val());
+                $(this).select();
+            });
+
+            // Live input validation & calculation
+            $(document).on('input', '#mealGridTable .grid-meal-input', function() {
+                var $inp = $(this);
+                if ($inp.prop('readonly')) return;
+                var raw = $inp.val();
+                var prevVal = $inp.data('prev-val');
+                if (prevVal === undefined) prevVal = '';
+
+                if (raw !== '') {
+                    if (raw.indexOf('.') !== -1) {
+                        var parts = raw.split('.');
+                        if (parts.length > 2 || parts[1].length > 1 || (parts[1] !== '' && parts[1] !== '5')) {
+                            Toast.fire({
+                                type: 'warning',
+                                title: 'Fraction can only be .5 (e.g. 0.5, 1.5, 2.5).'
+                            });
+                            $inp.val(prevVal);
+                            recalculateGridTotals();
+                            return;
+                        }
+                    }
+                    var num = parseFloat(raw);
+                    if (!isNaN(num) && (num < 0 || num > 10.5)) {
+                        Toast.fire({
+                            type: 'warning',
+                            title: 'Meal count must be between 0 and 10.5.'
+                        });
+                        $inp.val(prevVal);
+                        recalculateGridTotals();
+                        return;
+                    }
+                }
+
+                $inp.data('prev-val', raw);
+                var key = $inp.data('member') + '|' + $inp.data('date');
+                dirtyPairs[key] = true;
+                $inp.addClass('is-dirty');
+                setGridStatus('dirty', Object.keys(dirtyPairs).length + ' unsaved');
+                recalculateGridTotals();
+            });
+
+            // Auto-save when cell loses focus / value commits
+            $(document).on('change', '#mealGridTable .grid-meal-input', function() {
+                var $inp = $(this);
+                if ($inp.prop('readonly')) return;
+                var memberId = $inp.data('member');
+                var dateStr = $inp.data('date');
+
+                if ($inp.val() !== '') {
+                    var num = parseFloat($inp.val());
+                    if (isNaN(num) || num < 0 || num > 10.5 || Math.round(num * 2) !== num * 2) {
+                        return;
+                    }
+                    $inp.val(num.toFixed(1));
+                }
+
+                var entry = collectPairEntry(memberId, dateStr);
+                saveGridEntries([entry], false);
+            });
+
+            // Enter key moves down to the next editable day for the same member & slot
+            $(document).on('keydown', '#mealGridTable .grid-meal-input', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    var $inp = $(this);
+                    var memberId = $inp.data('member');
+                    var slot = $inp.data('slot');
+                    var $nextRow = $inp.closest('tr').next('tr');
+                    while ($nextRow.length) {
+                        var $nextInp = $nextRow.find('.grid-meal-input[data-member="' + memberId + '"][data-slot="' + slot + '"]');
+                        if ($nextInp.length && !$nextInp.prop('readonly')) {
+                            $nextInp.focus();
+                            return;
+                        }
+                        $nextRow = $nextRow.next('tr');
+                    }
+                    $inp.blur();
+                }
+            });
+
+            // Explicit Save All Changes button
+            $('#saveAllGridBtn').on('click', function() {
+                var entries = [];
+                var keys = Object.keys(dirtyPairs);
+                if (keys.length === 0) {
+                    Toast.fire({
+                        type: 'info',
+                        icon: 'info',
+                        title: 'All meal entries are already saved.'
+                    });
+                    return;
+                }
+                keys.forEach(function(k) {
+                    var parts = k.split('|');
+                    entries.push(collectPairEntry(parts[0], parts[1]));
+                });
+                saveGridEntries(entries, true);
+            });
+
+            // Jump to Today row
+            $('#jumpToTodayBtn').on('click', function() {
+                var todayRow = document.getElementById('todayGridRow');
+                var scrollBox = document.getElementById('mealGridScroll');
+                if (todayRow && scrollBox) {
+                    scrollBox.scrollTop = Math.max(0, todayRow.offsetTop - 90);
+                }
+            });
         });
     </script>
 @endsection

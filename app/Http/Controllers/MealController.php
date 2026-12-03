@@ -5,7 +5,10 @@ namespace App\Http\Controllers;
 use App\Models\Meal;
 use App\Models\Member;
 use App\Services\EnhancedMealService;
+use Carbon\Carbon;
+use Carbon\CarbonPeriod;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Barryvdh\DomPDF\Facade\Pdf as PDF;
 
@@ -18,68 +21,221 @@ class MealController extends Controller
         $this->mealService = $mealService;
     }
 
-    public function addMeal(){
-        if (session('role') == 3) {
-            return app(\App\Http\Controllers\User\UserMealController::class)->addMeal();
+    public function viewMeal(Request $request){
+        $role = (int) session('role');
+        $isManager = in_array($role, [1, 2], true);
+        $currentMemberId = (int) session('member_id');
+
+        $months = [
+            'January', 'February', 'March', 'April', 'May', 'June',
+            'July', 'August', 'September', 'October', 'November', 'December'
+        ];
+
+        // Default to the current month when nothing is selected.
+        $month = $request->has('month') ? $request->input('month') : date('F');
+        if (!in_array($month, $months, true)) {
+            $month = date('F');
         }
-        $members = Member::whereIn('role_id', [2, 3])->get();
-        return view('admin.meal.addMeal',compact('members'));
+
+        $currentYear = (int) date('Y');
+        $year = (int) $request->input('year', $currentYear);
+        if ($year < 2020 || $year > 2035) {
+            $year = $currentYear;
+        }
+
+        $gridMonth = $month;
+        $gridMonthNumber = array_search($gridMonth, $months, true) + 1;
+        $startDate = sprintf('%04d-%02d-01', $year, $gridMonthNumber);
+        $endDate = date('Y-m-t', strtotime($startDate));
+
+        $dates = [];
+        foreach (CarbonPeriod::create($startDate, $endDate) as $dt) {
+            $dates[] = $dt->format('Y-m-d');
+        }
+
+        $activeMembers = Member::where('role_id', '!=', 1)
+            ->where('status', 1)
+            ->orderBy('id')
+            ->get();
+
+        $gridMealRows = DB::table('meals')
+            ->select('members_id', 'date', 'breakfast', 'lunch', 'dinner', 'status')
+            ->whereBetween('date', [$startDate, $endDate])
+            ->get();
+
+        $mealGrid = [];
+        foreach ($gridMealRows as $row) {
+            $dKey = Carbon::parse($row->date)->format('Y-m-d');
+            if (!isset($mealGrid[$row->members_id][$dKey])) {
+                $mealGrid[$row->members_id][$dKey] = [
+                    'breakfast' => 0.0,
+                    'lunch' => 0.0,
+                    'dinner' => 0.0,
+                    'status' => (int) $row->status,
+                    'has_row' => true,
+                ];
+            }
+            $mealGrid[$row->members_id][$dKey]['breakfast'] += (float) ($row->breakfast ?? 0);
+            $mealGrid[$row->members_id][$dKey]['lunch'] += (float) ($row->lunch ?? 0);
+            $mealGrid[$row->members_id][$dKey]['dinner'] += (float) ($row->dinner ?? 0);
+            if ((int) $row->status === 0) {
+                $mealGrid[$row->members_id][$dKey]['status'] = 0;
+            }
+        }
+
+        $dbYears = DB::table('meals')
+            ->selectRaw('DISTINCT YEAR(date) as y')
+            ->whereNotNull('date')
+            ->pluck('y')
+            ->map(fn ($y) => (int) $y)
+            ->all();
+        $availableYears = array_values(array_unique(array_merge(
+            [$currentYear - 1, $currentYear, $currentYear + 1, $year],
+            $dbYears
+        )));
+        sort($availableYears);
+
+        return view('admin.meal.viewMeal', compact(
+            'month',
+            'months',
+            'gridMonth',
+            'year',
+            'availableYears',
+            'dates',
+            'activeMembers',
+            'mealGrid',
+            'isManager',
+            'currentMemberId'
+        ));
     }
 
-    public function storeMeal(Request $request){
-        if (session('role') == 3) {
-            return app(\App\Http\Controllers\User\UserMealController::class)->storeMeal($request);
+    public function saveGridMeal(Request $request)
+    {
+        $role = (int) session('role');
+        $isManager = in_array($role, [1, 2], true);
+        $currentMemberId = (int) session('member_id');
+
+        if (!in_array($role, [1, 2, 3], true) || $currentMemberId <= 0) {
+            return response()->json(['error' => 'Unauthorized action.'], 403);
         }
-        // dd($request);
-        $mealRule = [
-            'required',
+
+        $slotRule = [
+            'nullable',
             'numeric',
             'min:0',
             'max:10.5',
             function ($attribute, $value, $fail) {
-                if (fmod((float) $value * 2, 1.0) !== 0.0) {
-                    $fail("The {$attribute} must be a whole number or end with .5 (e.g., 2, 2.5, 10.5).");
+                if ($value !== null && $value !== '' && fmod((float) $value * 2, 1.0) !== 0.0) {
+                    $fail("Meal count must be a whole number or end with .5 (e.g., 0, 0.5, 1, 2.5).");
                 }
             },
         ];
 
-        $this->validate($request,[
-            'members_id' => 'required',
-            'date' => 'required',
-            'breakfast' => $mealRule,
-            'lunch' => $mealRule,
-            'dinner' => $mealRule,
+        $validated = $request->validate([
+            'entries' => 'required|array|min:1',
+            'entries.*.member_id' => 'required|integer|exists:members,id',
+            'entries.*.date' => 'required|date_format:Y-m-d',
+            'entries.*.breakfast' => $slotRule,
+            'entries.*.lunch' => $slotRule,
+            'entries.*.dinner' => $slotRule,
         ]);
-        
-        $month = date('F',strtotime($request->date));
-        $convert_date = date('Y-m-d',strtotime($request->date));
-        $meals = new Meal();
 
-        $meals->members_id = $request->members_id;
-        $meals->date = $convert_date;
-        $meals->month = $month;
-        $meals->breakfast = $request->breakfast ?? 0;
-        $meals->lunch = $request->lunch ?? 0;
-        $meals->dinner = $request->dinner ?? 0;
-        $meals->lunch_only_curry = $request->lunch_only_curry ?? 0;
-        $meals->dinner_only_curry = $request->dinner_only_curry ?? 0;
-        $meals->status = "1";
-        
-        // Calculate total meal count
-        $meals->total_meal_count = $meals->calculateTotalMealCount();
-
-        //  dd($meals);
-        if ($meals->save()) {
-            return response()->json($meals);
+        // Role 3 members can only modify their own entries, and only while not approved.
+        if (!$isManager) {
+            foreach ($validated['entries'] as $entry) {
+                if ((int) $entry['member_id'] !== $currentMemberId) {
+                    return response()->json(['error' => 'You can only add or edit your own meals.'], 403);
+                }
+                $alreadyApproved = Meal::where('members_id', $currentMemberId)
+                    ->whereDate('date', $entry['date'])
+                    ->where('status', 1)
+                    ->exists();
+                if ($alreadyApproved) {
+                    return response()->json(['error' => 'Approved meals cannot be edited.'], 422);
+                }
+            }
         }
-        else{
-            return response()->json("error");
-        }  
+
+        $affectedMonths = [];
+        $targetStatus = $isManager ? '1' : '0';
+
+        DB::transaction(function () use ($validated, $targetStatus, &$affectedMonths) {
+            foreach ($validated['entries'] as $entry) {
+                $member = Member::find($entry['member_id']);
+                if (!$member || (int) $member->role_id === 1) {
+                    continue;
+                }
+
+                $date = $entry['date'];
+                $monthName = date('F', strtotime($date));
+                $monthAbbr = date('M', strtotime($date));
+                $affectedMonths[$monthName] = true;
+                $affectedMonths[$monthAbbr] = true;
+
+                $breakfast = round((float) ($entry['breakfast'] ?? 0), 1);
+                $lunch = round((float) ($entry['lunch'] ?? 0), 1);
+                $dinner = round((float) ($entry['dinner'] ?? 0), 1);
+
+                $existingRows = Meal::where('members_id', $member->id)
+                    ->whereDate('date', $date)
+                    ->orderBy('id')
+                    ->get();
+
+                if ($breakfast == 0.0 && $lunch == 0.0 && $dinner == 0.0) {
+                    foreach ($existingRows as $row) {
+                        if ((float) ($row->lunch_only_curry ?? 0) == 0.0 && (float) ($row->dinner_only_curry ?? 0) == 0.0) {
+                            $row->delete();
+                        } else {
+                            $row->breakfast = 0;
+                            $row->lunch = 0;
+                            $row->dinner = 0;
+                            $row->status = $targetStatus;
+                            $row->total_meal_count = $row->calculateTotalMealCount();
+                            $row->save();
+                        }
+                    }
+                    continue;
+                }
+
+                $meal = $existingRows->first() ?? new Meal();
+                if ($existingRows->count() > 1) {
+                    foreach ($existingRows->slice(1) as $extra) {
+                        $extra->delete();
+                    }
+                }
+
+                $meal->members_id = $member->id;
+                $meal->date = $date;
+                $meal->month = $monthName;
+                $meal->breakfast = $breakfast;
+                $meal->lunch = $lunch;
+                $meal->dinner = $dinner;
+                $meal->lunch_only_curry = $meal->lunch_only_curry ?? 0;
+                $meal->dinner_only_curry = $meal->dinner_only_curry ?? 0;
+                $meal->status = $targetStatus;
+                $meal->total_meal_count = $meal->calculateTotalMealCount();
+                $meal->save();
+            }
+        });
+
+        foreach (array_keys($affectedMonths) as $mKey) {
+            Cache::forget("dashboard_analytics_{$mKey}");
+        }
+
+        return response()->json([
+            'success' => true,
+            'status' => (int) $targetStatus,
+            'saved' => count($validated['entries']),
+            'message' => $isManager
+                ? 'Meals saved and approved.'
+                : 'Meal saved as pending. It will be approved once reviewed by manager.',
+        ]);
     }
 
-    public function viewMeal(Request $request){
-        if (session('role') == 3) {
-            return app(\App\Http\Controllers\User\UserMealController::class)->index($request);
+    public function approveGridPending(Request $request)
+    {
+        if (!in_array((int) session('role'), [1, 2], true)) {
+            return response()->json(['error' => 'Only Super Admin or Manager can approve meals.'], 403);
         }
 
         $months = [
@@ -87,37 +243,46 @@ class MealController extends Controller
             'July', 'August', 'September', 'October', 'November', 'December'
         ];
 
-        // Default to the current month when nothing is selected; allow an explicit "All Months" (empty) choice.
-        $month = $request->has('month') ? $request->input('month') : date('F');
-        if (!in_array($month, $months, true)) {
-            $month = '';
+        $validated = $request->validate([
+            'month' => 'required|string|in:' . implode(',', $months),
+            'year' => 'required|integer|min:2020|max:2035',
+            'member_id' => 'nullable|integer|exists:members,id',
+        ]);
+
+        $monthNumber = array_search($validated['month'], $months, true) + 1;
+        $startDate = sprintf('%04d-%02d-01', $validated['year'], $monthNumber);
+        $endDate = date('Y-m-t', strtotime($startDate));
+
+        $query = Meal::whereBetween('date', [$startDate, $endDate])
+            ->where('status', 0);
+
+        if (!empty($validated['member_id'])) {
+            $query->where('members_id', (int) $validated['member_id']);
         }
 
-        // Exclude Super Admin (role_id = 1) and show pending and approved separately.
-        $sql = "
-            SELECT meals.id, meals.members_id,
-            SUM(COALESCE(meals.total_meal_count, meals.breakfast + meals.lunch + meals.dinner + COALESCE(meals.lunch_only_curry, 0) * 0.75 + COALESCE(meals.dinner_only_curry, 0) * 0.75)) as total_meal,
-            meals.month, meals.status, m.full_name
-            FROM meals
-            INNER JOIN members m ON meals.members_id = m.id
-            WHERE m.role_id != 1
-        ";
-        $bindings = [];
+        $pendingMeals = $query->get();
+        $approvedCount = 0;
 
-        if (!empty($month)) {
-            $sql .= " AND (meals.month = ? OR DATE_FORMAT(meals.date, '%M') = ?)";
-            $bindings[] = $month;
-            $bindings[] = $month;
-        }
+        DB::transaction(function () use ($pendingMeals, &$approvedCount) {
+            foreach ($pendingMeals as $meal) {
+                $meal->status = '1';
+                $meal->total_meal_count = $meal->calculateTotalMealCount();
+                $meal->save();
+                $approvedCount++;
+            }
+        });
 
-        $sql .= "
-            GROUP BY meals.members_id, meals.month, meals.status
-            ORDER BY FIELD(meals.month, 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'), m.full_name, meals.status DESC
-        ";
+        $monthAbbr = date('M', strtotime($startDate));
+        Cache::forget("dashboard_analytics_{$validated['month']}");
+        Cache::forget("dashboard_analytics_{$monthAbbr}");
 
-        $meals = DB::select($sql, $bindings);
-
-        return view('admin.meal.viewMeal', compact('meals', 'month', 'months'));
+        return response()->json([
+            'success' => true,
+            'approved' => $approvedCount,
+            'message' => $approvedCount > 0
+                ? "{$approvedCount} pending meal record(s) approved."
+                : 'No pending meal records found to approve.',
+        ]);
     }
 
     // public function showMeal(){

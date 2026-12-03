@@ -273,21 +273,12 @@ class MenuService
             ], [1, 2, 3]);
 
             $this->createMenuWithRoles([
-                'name'           => 'Add Meal',
-                'icon'           => 'far fa-circle nav-icon',
-                'route'          => 'admin.add.meal',
-                'active_pattern' => 'meal/addMeal,meal/editMeal/*',
-                'parent_id'      => $mealParent->id,
-                'order'          => 1,
-            ], [1, 2, 3]);
-
-            $this->createMenuWithRoles([
                 'name'           => 'View Meal',
                 'icon'           => 'far fa-circle nav-icon',
                 'route'          => 'admin.view.meal',
-                'active_pattern' => 'meal/viewMeal,meal/mealDetails/*',
+                'active_pattern' => 'meal/viewMeal,meal/mealDetails/*,meal/editMeal/*',
                 'parent_id'      => $mealParent->id,
-                'order'          => 2,
+                'order'          => 1,
             ], [1, 2, 3]);
 
             // 7. Manage Payments (Super Admin, Manager, User)
@@ -482,6 +473,7 @@ class MenuService
                 'user.viewProfile',
                 'user.viewMeal',
                 'user.addMeal',
+                'admin.add.meal',
                 'user.viewPayment',
                 'user.addPayment',
                 'user.viewExpanse',
@@ -524,7 +516,6 @@ class MenuService
                 ['route_old' => 'admin.room.assign',         'route_new' => 'admin.room.assign',         'pattern' => 'room/assign'],
                 ['route_old' => 'admin.add.foodItem',        'route_new' => 'admin.add.foodItem',        'pattern' => 'food/addFoodItem,food/editFoodItem/*'],
                 ['route_old' => 'admin.view.foodItem',       'route_new' => 'admin.view.foodItem',       'pattern' => 'food/viewFoodItem'],
-                ['route_old' => 'admin.add.meal',            'route_new' => 'admin.add.meal',            'pattern' => 'meal/addMeal,meal/editMeal/*'],
                 ['route_old' => 'admin.view.meal',           'route_new' => 'admin.view.meal',           'pattern' => 'meal/viewMeal,meal/mealDetails/*'],
                 ['route_old' => 'admin.add.payment',         'route_new' => 'admin.add.payment',         'pattern' => 'payment/addPayment,payment/editPayment/*'],
                 ['route_old' => 'admin.view.payment',        'route_new' => 'admin.view.payment',        'pattern' => 'payment/viewPayment'],

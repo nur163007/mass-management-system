@@ -48,55 +48,6 @@ class UserMealController extends Controller
         return view('userpanel.meal.user_meal', compact('meals', 'allMeals', 'month', 'months'));
     }
 
-    public function addMeal(){
-    	return view('userpanel.meal.add_meal');
-    }
-
-    public function storeMeal(Request $request){
-        $this->validate($request, [
-            'date' => 'required|date',
-            'breakfast' => 'nullable|numeric|min:0|max:10.5',
-            'lunch' => 'nullable|numeric|min:0|max:10.5',
-            'dinner' => 'nullable|numeric|min:0|max:10.5',
-        ]);
-
-        $hasAnyMeal = ($request->breakfast !== null && $request->breakfast !== '')
-            || ($request->lunch !== null && $request->lunch !== '')
-            || ($request->dinner !== null && $request->dinner !== '');
-
-        if (!$hasAnyMeal) {
-            return response()->json('empty_meal');
-        }
-
-        $memberId = session()->get('member_id');
-        $month = date('F', strtotime($request->date));
-        $convert_date = date('Y-m-d', strtotime($request->date));
-
-        $alreadyExists = Meal::where('members_id', $memberId)
-            ->where('date', $convert_date)
-            ->exists();
-
-        if ($alreadyExists) {
-            return response()->json('error');
-        }
-
-        $meals = new Meal();
-        $meals->members_id = $memberId;
-        $meals->date = $convert_date;
-        $meals->month = $month;
-        $meals->breakfast = ($request->breakfast !== null && $request->breakfast !== '') ? (float) $request->breakfast : 0;
-        $meals->lunch = ($request->lunch !== null && $request->lunch !== '') ? (float) $request->lunch : 0;
-        $meals->dinner = ($request->dinner !== null && $request->dinner !== '') ? (float) $request->dinner : 0;
-        $meals->total_meal_count = $meals->calculateTotalMealCount();
-        $meals->status = "0";
-
-        if ($meals->save()) {
-            return response()->json('success');
-        }
-
-        return response()->json('error');
-    }
-
     public function pendingMeal(){
         return redirect()->route('user.viewMeal');
     }

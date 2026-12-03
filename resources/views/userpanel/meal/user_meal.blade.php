@@ -213,9 +213,6 @@
                     <p class="meal-hero-sub">Monthly meal summary (approved & pending). Click View to see or edit pending daily entries.</p>
                 </div>
                 <div class="d-flex flex-wrap" style="gap: 10px;">
-                    <a href="{{ route('user.addMeal') }}" class="hero-action-btn">
-                        <i class="fas fa-plus-circle"></i> Add Meal
-                    </a>
                 </div>
             </div>
 
