@@ -63,19 +63,18 @@ public function downloadPdf($start_month,$finish_month){
 // dd($finish_month);
      $id = session()->get('member_id');
     
-    $meals = DB::select("SELECT * from meals where status = '1' and date BETWEEN '$start_month' and '$finish_month'");
-        // dd($meals);
-    $br = 0;
-    $ln = 0;
-    $dn = 0;
-
-    foreach($meals as $m){
-        $br += $m->breakfast;
-        $ln += $m->lunch;
-        $dn += $m->dinner;
+    $meals = DB::select(
+        "SELECT meals.* FROM meals
+         INNER JOIN members ON meals.members_id = members.id
+         WHERE meals.status = '1' AND members.role_id != 1 AND meals.date BETWEEN ? AND ?",
+        [$start_month, $finish_month]
+    );
+    $total_meal = 0.0;
+    foreach ($meals as $m) {
+        $total_meal += ($m->total_meal_count !== null)
+            ? (float) $m->total_meal_count
+            : ($m->breakfast + $m->lunch + $m->dinner + ($m->lunch_only_curry ?? 0) * 0.75 + ($m->dinner_only_curry ?? 0) * 0.75);
     }
-
-    $total_meal = $br +  $ln + $dn;
 // dd($total_meal);
     $expanses =DB::select("SELECT * from expanses where status = '1' and date BETWEEN '$start_month' and '$finish_month';");
         // dd($expanses);
