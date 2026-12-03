@@ -303,7 +303,7 @@
                         <div class="m-header">
                             <div>
                                 <div class="m-title">My Total Meals</div>
-                                <div class="m-value">{{ number_format($total_meal) }}</div>
+                                <div class="m-value">{{ number_format((float) $total_meal, 1) }}</div>
                             </div>
                             <div class="m-icon-wrap">
                                 <i class="fas fa-utensils"></i>
@@ -433,7 +433,7 @@
                                 <span class="text-muted d-block small">Daily breakfast, lunch, and dinner count</span>
                             </div>
                             <div class="h5 font-weight-bold text-dark mb-0">
-                                {{ number_format($total_meal) }} Meals
+                                {{ number_format((float) $total_meal, 1) }} Meals
                             </div>
                         </div>
 

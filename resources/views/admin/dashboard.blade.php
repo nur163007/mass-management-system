@@ -484,7 +484,7 @@
                             <div class="m-header">
                                 <div>
                                     <div class="m-title">Total Meals</div>
-                                    <div class="m-value">{{ number_format($total_meal) }}</div>
+                                    <div class="m-value">{{ number_format((float) $total_meal, 1) }}</div>
                                 </div>
                                 <div class="m-icon-wrap">
                                     <i class="fas fa-utensils"></i>
@@ -841,7 +841,7 @@
                                                         class="badge badge-light border">{{ $mb['room_name'] ?? 'N/A' }}</span>
                                                 </td>
                                                 <td class="text-center font-weight-bold text-dark">
-                                                    {{ $mb['meal_count'] ?? 0 }}
+                                                    {{ number_format((float) ($mb['meal_count'] ?? 0), 1) }}
                                                 </td>
                                                 <td>Tk. {{ number_format($mb['meal_cost'] ?? 0, 2) }}</td>
                                                 <td>Tk.
