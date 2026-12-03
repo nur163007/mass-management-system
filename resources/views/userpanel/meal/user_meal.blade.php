@@ -291,7 +291,7 @@
                                 @foreach ($mealsCollection as $meal)
                                     <tr>
                                         <td class="font-weight-bold text-muted">{{ $loop->iteration }}</td>
-                                        <td class="font-weight-bold text-dark">{{ $meal->total_meal }}</td>
+                                        <td class="font-weight-bold text-dark">{{ number_format((float) $meal->total_meal, 1) }}</td>
                                         <td>
                                             <span class="month-pill">
                                                 <i class="far fa-calendar-alt"></i> {{ $meal->month }}

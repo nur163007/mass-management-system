@@ -77,7 +77,7 @@
               <div class="info-box-content">
                 <span class="info-box-text text-center text-muted">Total Meal :</span>
 
-                <span class="info-box-number text-center text-muted mb-0">{{ $total_meal }}</span>
+                <span class="info-box-number text-center text-muted mb-0">{{ number_format((float)$total_meal, 1) }}</span>
 
             </div>
         </div>
@@ -166,7 +166,7 @@
            <td>{{ $loop->iteration }}</td>
            <td>{{ $total->member_name }}</td>
 
-           <td>{{ $all_meal }}</td>
+           <td>{{ number_format((float)$all_meal, 1) }}</td>
            <td>Tk. {{ number_format(($all_meal * $meal_rate),2)}}</td>
            <td>Tk. {{ $total->total_amount ? $total->total_amount : '0.00' }}</td>
            <td>Tk. {{ number_format(($total->total_amount -($all_meal * $meal_rate)),2) }}</td>

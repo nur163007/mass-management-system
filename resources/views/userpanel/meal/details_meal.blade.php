@@ -264,10 +264,10 @@
                                     <tr>
                                         <td class="font-weight-bold text-muted">{{ $loop->iteration }}</td>
                                         <td>{{ !empty($meal->date) ? \Carbon\Carbon::parse($meal->date)->format('d M, Y') : '—' }}</td>
-                                        <td class="font-weight-bold">{{ $meal->breakfast }}</td>
-                                        <td class="font-weight-bold">{{ $meal->lunch }}</td>
-                                        <td class="font-weight-bold">{{ $meal->dinner }}</td>
-                                        <td class="font-weight-bold text-dark">{{ $rowTotal }}</td>
+                                        <td class="font-weight-bold">{{ number_format((float) $meal->breakfast, 1) }}</td>
+                                        <td class="font-weight-bold">{{ number_format((float) $meal->lunch, 1) }}</td>
+                                        <td class="font-weight-bold">{{ number_format((float) $meal->dinner, 1) }}</td>
+                                        <td class="font-weight-bold text-dark">{{ number_format((float) $rowTotal, 1) }}</td>
                                         <td>{{ $meal->month }}</td>
                                         <td class="text-center">
                                             @if ($meal->status == 1)

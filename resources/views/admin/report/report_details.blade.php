@@ -207,7 +207,7 @@
                 <div class="col-lg col-sm-6 mb-3 mb-lg-0">
                     <div class="rpd-stat-card">
                         <div class="rpd-stat-label">Total Meal</div>
-                        <div class="rpd-stat-value text-primary">{{ number_format((float)$total_meal, 2) }}</div>
+                        <div class="rpd-stat-value text-primary">{{ number_format((float)$total_meal, 1) }}</div>
                     </div>
                 </div>
                 <div class="col-lg col-sm-6 mb-3 mb-lg-0">
@@ -275,7 +275,7 @@
                                             foreach ($meal as $ml) {
                                                 $all_meal += ($ml->total_meal_count !== null)
                                                     ? (float) $ml->total_meal_count
-                                                    : ($ml->breakfast * 0.5 + $ml->lunch + $ml->dinner + ($ml->lunch_only_curry ?? 0) * 0.75 + ($ml->dinner_only_curry ?? 0) * 0.75);
+                                                    : ($ml->breakfast + $ml->lunch + $ml->dinner + ($ml->lunch_only_curry ?? 0) * 0.75 + ($ml->dinner_only_curry ?? 0) * 0.75);
                                             }
                                         }
                                         $foodCost = $all_meal * $meal_rate;
@@ -285,7 +285,7 @@
                                     <tr>
                                         <td class="text-muted font-weight-bold">{{ $loop->iteration }}</td>
                                         <td><strong class="text-dark">{{ $total->member_name }}</strong></td>
-                                        <td><span class="font-weight-bold text-primary">{{ number_format((float)$all_meal, 2) }}</span></td>
+                                        <td><span class="font-weight-bold text-primary">{{ number_format((float)$all_meal, 1) }}</span></td>
                                         <td class="font-weight-bold text-dark">Tk. {{ number_format($foodCost, 2) }}</td>
                                         <td class="font-weight-bold text-success">Tk. {{ number_format($paidAmt, 2) }}</td>
                                         <td>

@@ -210,7 +210,7 @@ return $pdf->download('report.pdf');
         foreach ($meals as $m) {
             $rowCount = ($m->total_meal_count !== null)
                 ? (float) $m->total_meal_count
-                : ($m->breakfast * 0.5 + $m->lunch + $m->dinner + ($m->lunch_only_curry ?? 0) * 0.75 + ($m->dinner_only_curry ?? 0) * 0.75);
+                : ($m->breakfast + $m->lunch + $m->dinner + ($m->lunch_only_curry ?? 0) * 0.75 + ($m->dinner_only_curry ?? 0) * 0.75);
 
             $totalMeal += $rowCount;
             $memberMeals[$m->members_id] = ($memberMeals[$m->members_id] ?? 0.0) + $rowCount;

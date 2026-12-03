@@ -373,7 +373,7 @@
                             <div class="mld-stat-card">
                                 <div>
                                     <div class="mld-stat-label">Approved Meals</div>
-                                    <div class="mld-stat-value text-success">{{ number_format((float)$approvedTotal, 2) }}</div>
+                                    <div class="mld-stat-value text-success">{{ number_format((float)$approvedTotal, 1) }}</div>
                                 </div>
                                 <div class="mld-stat-icon" style="background: #ecfdf5; color: #059669;">
                                     <i class="fas fa-check-circle"></i>
@@ -435,9 +435,9 @@
                                 @foreach ($meals as $details)
                                     <tr>
                                         <td class="text-muted font-weight-bold">{{ $loop->iteration }}</td>
-                                        <td><span class="font-weight-bold text-dark">{{ $details->breakfast }}</span></td>
-                                        <td><span class="font-weight-bold text-dark">{{ $details->lunch }}</span></td>
-                                        <td><span class="font-weight-bold text-dark">{{ $details->dinner }}</span></td>
+                                        <td><span class="font-weight-bold text-dark">{{ number_format((float) $details->breakfast, 1) }}</span></td>
+                                        <td><span class="font-weight-bold text-dark">{{ number_format((float) $details->lunch, 1) }}</span></td>
+                                        <td><span class="font-weight-bold text-dark">{{ number_format((float) $details->dinner, 1) }}</span></td>
                                         <td>{{ date('M d, Y', strtotime($details->date)) }}</td>
                                         <td>
                                             <label class="toggle-switch mb-0">

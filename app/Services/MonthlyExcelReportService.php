@@ -52,7 +52,7 @@ class MonthlyExcelReportService
         foreach ($mealRows as $m) {
             $count = ($m->total_meal_count !== null)
                 ? (float) $m->total_meal_count
-                : ($m->breakfast * 0.5 + $m->lunch + $m->dinner + ($m->lunch_only_curry ?? 0) * 0.75 + ($m->dinner_only_curry ?? 0) * 0.75);
+                : ($m->breakfast + $m->lunch + $m->dinner + ($m->lunch_only_curry ?? 0) * 0.75 + ($m->dinner_only_curry ?? 0) * 0.75);
 
             $dKey = Carbon::parse($m->date)->format('Y-m-d');
             $mealGrid[$m->members_id][$dKey] = ($mealGrid[$m->members_id][$dKey] ?? 0.0) + $count;

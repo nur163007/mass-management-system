@@ -188,7 +188,7 @@
                     <div class="live-meal-pill">
                         <i class="fas fa-calculator"></i>
                         <span>Total Meal:</span>
-                        <span id="live-total-meal">{{ $initialTotal }}</span>
+                        <span id="live-total-meal">{{ number_format($initialTotal, 1) }}</span>
                     </div>
                 </div>
 
@@ -290,7 +290,7 @@
                     total += val;
                 }
             });
-            $('#live-total-meal').text(Number.isInteger(total) ? total : total.toFixed(1));
+            $('#live-total-meal').text(total.toFixed(1));
         }
 
         $(document).ready(function() {

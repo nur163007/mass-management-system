@@ -296,7 +296,7 @@
                     <div class="vm-stat-card">
                         <div>
                             <div class="vm-stat-label">Total Meals Logged</div>
-                            <div class="vm-stat-value text-success">{{ number_format($totalMealsSum, 2) }}</div>
+                            <div class="vm-stat-value text-success">{{ number_format($totalMealsSum, 1) }}</div>
                         </div>
                         <div class="vm-stat-icon" style="background: #ecfdf5; color: #059669;">
                             <i class="fas fa-utensils"></i>
@@ -394,7 +394,7 @@
                                             <strong class="text-dark">{{ $details->full_name }}</strong>
                                         </td>
                                         <td>
-                                            <span class="font-weight-bold text-success">{{ number_format((float)$details->total_meal, 2) }}</span>
+                                            <span class="font-weight-bold text-success">{{ number_format((float)$details->total_meal, 1) }}</span>
                                         </td>
                                         <td>
                                             <span class="badge badge-light border px-2 py-1" style="border-radius: 6px;">{{ $displayMonth }}</span>

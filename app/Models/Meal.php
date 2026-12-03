@@ -41,13 +41,14 @@ class Meal extends Model
     }
 
     /**
-     * Calculate total meal count based on new rules
-     * Breakfast = 0.5 per count, Lunch = 1, Dinner = 1, Lunch only curry = 0.75, Dinner only curry = 0.75
+     * Calculate total meal count.
+     * Breakfast, Lunch, Dinner are counted directly as entered (1x),
+     * Lunch only curry = 0.75, Dinner only curry = 0.75.
      */
     public function calculateTotalMealCount()
     {
         $total = 0;
-        $total += $this->breakfast * 0.5; // Breakfast = 0.5 meal per count (if breakfast=1, then 0.5 meal)
+        $total += $this->breakfast * 1; // Breakfast counted directly as entered (e.g. 0.5 input = 0.5 meal)
         $total += $this->lunch * 1; // Lunch = 1 meal
         $total += $this->dinner * 1; // Dinner = 1 meal
         $total += ($this->lunch_only_curry ?? 0) * 0.75; // Lunch only curry = 0.75 meal

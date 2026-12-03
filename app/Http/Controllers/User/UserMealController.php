@@ -87,6 +87,7 @@ class UserMealController extends Controller
         $meals->breakfast = ($request->breakfast !== null && $request->breakfast !== '') ? (float) $request->breakfast : 0;
         $meals->lunch = ($request->lunch !== null && $request->lunch !== '') ? (float) $request->lunch : 0;
         $meals->dinner = ($request->dinner !== null && $request->dinner !== '') ? (float) $request->dinner : 0;
+        $meals->total_meal_count = $meals->calculateTotalMealCount();
         $meals->status = "0";
 
         if ($meals->save()) {
@@ -157,6 +158,7 @@ class UserMealController extends Controller
         $meal->breakfast = ($request->breakfast !== null && $request->breakfast !== '') ? (float) $request->breakfast : 0;
         $meal->lunch = ($request->lunch !== null && $request->lunch !== '') ? (float) $request->lunch : 0;
         $meal->dinner = ($request->dinner !== null && $request->dinner !== '') ? (float) $request->dinner : 0;
+        $meal->total_meal_count = $meal->calculateTotalMealCount();
 
         if ($meal->save()) {
             return response()->json('success');

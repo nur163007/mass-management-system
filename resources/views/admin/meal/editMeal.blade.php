@@ -208,7 +208,7 @@
 
 @section('main-content')
     @php
-        $initialTotal = ((float)$meals->breakfast * 0.5) + (float)$meals->lunch + (float)$meals->dinner;
+        $initialTotal = (float)$meals->breakfast + (float)$meals->lunch + (float)$meals->dinner;
     @endphp
 
     <section class="content">
@@ -240,7 +240,7 @@
                         <i class="fas fa-utensils text-primary"></i> Meal Details
                     </h5>
                     <span class="ml-total-pill">
-                        Calculated Meal Count: <span id="liveMealTotal">{{ number_format($initialTotal, 2) }}</span>
+                        Calculated Meal Count: <span id="liveMealTotal">{{ number_format($initialTotal, 1) }}</span>
                     </span>
                 </div>
 
@@ -274,7 +274,7 @@
                             <div class="col-md-4 mb-3">
                                 <div class="ml-slot-box">
                                     <label for="breakfast" class="ml-label">
-                                        <i class="fas fa-coffee text-warning"></i> Breakfast <span class="text-muted font-weight-normal">(0.5x, max 10.5)</span>
+                                        <i class="fas fa-coffee text-warning"></i> Breakfast <span class="text-muted font-weight-normal">(1.0x, max 10.5)</span>
                                     </label>
                                     <input class="form-control ml-input meal-count-input" type="number" step="0.5" min="0" max="10.5"
                                         id="breakfast" name="breakfast" value="{{ $meals->breakfast }}" required>
@@ -357,8 +357,8 @@
             var b = parseFloat($('#breakfast').val()) || 0;
             var l = parseFloat($('#lunch').val()) || 0;
             var d = parseFloat($('#dinner').val()) || 0;
-            var total = (b * 0.5) + l + d;
-            $('#liveMealTotal').text(total.toFixed(2));
+            var total = b + l + d;
+            $('#liveMealTotal').text(total.toFixed(1));
         }
 
         $(document).ready(function() {

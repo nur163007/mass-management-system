@@ -96,7 +96,7 @@ class MealController extends Controller
         // Exclude Super Admin (role_id = 1) and show pending and approved separately.
         $sql = "
             SELECT meals.id, meals.members_id,
-            COALESCE(SUM(meals.total_meal_count), SUM(meals.breakfast * 0.5 + meals.lunch + meals.dinner + COALESCE(meals.lunch_only_curry, 0) * 0.75 + COALESCE(meals.dinner_only_curry, 0) * 0.75)) as total_meal,
+            SUM(COALESCE(meals.total_meal_count, meals.breakfast + meals.lunch + meals.dinner + COALESCE(meals.lunch_only_curry, 0) * 0.75 + COALESCE(meals.dinner_only_curry, 0) * 0.75)) as total_meal,
             meals.month, meals.status, m.full_name
             FROM meals
             INNER JOIN members m ON meals.members_id = m.id
