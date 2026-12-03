@@ -617,9 +617,110 @@
             transition: var(--vm-transition);
         }
 
+        .slot-short {
+            display: none;
+        }
+
+        .date-cell-wrap {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+
         @media (max-width: 767px) {
             .vm-table-wrap {
                 padding: 12px !important;
+            }
+
+            .meal-grid-table th,
+            .meal-grid-table td {
+                padding: 4px 3px;
+                font-size: 0.75rem;
+            }
+
+            .meal-grid-table .grid-sticky-left {
+                min-width: 74px;
+                max-width: 78px;
+                padding: 4px 6px;
+            }
+
+            .date-cell-wrap {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 2px;
+            }
+
+            .date-main-txt {
+                font-size: 0.71rem;
+                line-height: 1.1;
+            }
+
+            .date-day-badge {
+                font-size: 0.6rem !important;
+                padding: 1px 5px !important;
+            }
+
+            .meal-grid-table thead tr.grid-head-members th {
+                height: 38px;
+                padding: 4px 6px;
+                font-size: 0.74rem;
+            }
+
+            .meal-grid-table thead tr.grid-head-slots th {
+                top: 38px;
+                height: 26px;
+                font-size: 0.62rem;
+                padding: 2px 2px;
+                letter-spacing: 0.2px;
+            }
+
+            .slot-full {
+                display: none;
+            }
+
+            .slot-short {
+                display: inline;
+            }
+
+            .sub-col-b,
+            .sub-col-l,
+            .sub-col-d {
+                min-width: 44px !important;
+            }
+
+            .grid-meal-input {
+                width: 40px;
+                height: 26px;
+                font-size: 0.74rem;
+                padding: 1px 2px;
+                border-radius: 5px;
+            }
+
+            .member-head-badge {
+                font-size: 0.64rem;
+                padding: 1px 5px;
+            }
+
+            .btn-member-edit-toggle,
+            .btn-member-approve {
+                font-size: 0.63rem;
+                padding: 2px 5px;
+            }
+
+            .grid-day-total-head {
+                min-width: 56px;
+                font-size: 0.7rem !important;
+            }
+
+            .meal-grid-table tfoot tr.grid-foot-slots td,
+            .meal-grid-table tfoot tr.grid-foot-members td {
+                height: 28px;
+                font-size: 0.73rem;
+            }
+
+            .meal-grid-table tfoot tr.grid-foot-slots td {
+                bottom: 28px;
             }
         }
     </style>
@@ -902,9 +1003,15 @@
                                 </tr>
                                 <tr class="grid-head-slots">
                                     @foreach ($activeMembers as $member)
-                                        <th class="sub-col-b member-group-sep" title="Breakfast">Breakfast</th>
-                                        <th class="sub-col-l" title="Lunch">Lunch</th>
-                                        <th class="sub-col-d" title="Dinner">Dinner</th>
+                                        <th class="sub-col-b member-group-sep" title="Breakfast">
+                                            <span class="slot-full">Breakfast</span><span class="slot-short">Brk</span>
+                                        </th>
+                                        <th class="sub-col-l" title="Lunch">
+                                            <span class="slot-full">Lunch</span><span class="slot-short">Lun</span>
+                                        </th>
+                                        <th class="sub-col-d" title="Dinner">
+                                            <span class="slot-full">Dinner</span><span class="slot-short">Din</span>
+                                        </th>
                                     @endforeach
                                 </tr>
                             </thead>
@@ -917,9 +1024,9 @@
                                     @endphp
                                     <tr class="{{ $isToday ? 'is-today' : ($isPast ? 'is-past' : '') }}" data-date="{{ $dStr }}" id="{{ $isToday ? 'todayGridRow' : '' }}">
                                         <td class="grid-sticky-left">
-                                            <div class="d-flex align-items-center justify-content-between" style="gap: 6px;">
-                                                <span class="font-weight-bold text-dark">{{ $carbonDate->format('d/m/Y') }}</span>
-                                                <span class="badge {{ $isToday ? 'badge-success' : ($isPast ? 'badge-secondary' : 'badge-light border text-muted') }}"
+                                            <div class="date-cell-wrap">
+                                                <span class="font-weight-bold text-dark date-main-txt">{{ $carbonDate->format('d/m/Y') }}</span>
+                                                <span class="badge date-day-badge {{ $isToday ? 'badge-success' : ($isPast ? 'badge-secondary' : 'badge-light border text-muted') }}"
                                                     style="font-size: 0.68rem;">
                                                     @if ($isPast)
                                                         <i class="fas fa-lock mr-1" style="font-size: 0.6rem;"></i>
