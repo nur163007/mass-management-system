@@ -79,7 +79,7 @@ class ReportController extends Controller
         // Exclude Super Admin (role_id = 1) from expanses
         $expanses = DB::select("SELECT expanses.* from expanses 
             INNER JOIN members ON expanses.member_id = members.id 
-            where expanses.status = '1' and members.role_id != 1 and expanses.date BETWEEN '$start_month' and '$finish_month'");
+            where expanses.status = '1' and members.role_id != 1 and DATE(expanses.date) BETWEEN ? and ?", [$start_month, $finish_month]);
         // return $expanses;
 
 
@@ -95,7 +95,7 @@ class ReportController extends Controller
        // Only include food_advance payments for food report, exclude Super Admin (role_id = 1)
        $payments = DB::select("SELECT payments.* from payments 
            INNER JOIN members ON payments.member_id = members.id 
-           where payments.status = '1' and payments.payment_type = 'food_advance' and members.role_id != 1 and payments.date BETWEEN '$start_month' and '$finish_month'");
+           where payments.status = '1' and payments.payment_type = 'food_advance' and members.role_id != 1 and DATE(payments.date) BETWEEN ? and ?", [$start_month, $finish_month]);
         // return $payments;
        $fund =0;
        foreach($payments as $pay){
@@ -105,14 +105,14 @@ class ReportController extends Controller
     $total_fund = $fund - $total_amount;
         // return $total_fund;
 
-    // Get all members except Super Admin (role_id = 1)
-    $allMembers = DB::select("SELECT m.id as member_id, m.full_name as member_name FROM members as m WHERE m.role_id != 1 ORDER BY m.full_name");
+    // Get active members except Super Admin (role_id = 1)
+    $allMembers = DB::select("SELECT m.id as member_id, m.full_name as member_name FROM members as m WHERE m.role_id != 1 AND m.status = 1 ORDER BY m.full_name");
     
     // Get payment data for members who have food_advance payments
     $paymentData = DB::select("SELECT SUM(payments.payment_amount) as total_amount, payments.member_id FROM payments
         INNER JOIN members as m ON payments.member_id = m.id
-        where payments.status = '1' and payments.payment_type = 'food_advance' and m.role_id != 1 and payments.date BETWEEN '$start_month' and '$finish_month'
-        GROUP BY payments.member_id");
+        where payments.status = '1' and payments.payment_type = 'food_advance' and m.role_id != 1 and DATE(payments.date) BETWEEN ? and ?
+        GROUP BY payments.member_id", [$start_month, $finish_month]);
     
     // Create a map of member_id => total_amount for quick lookup
     $paymentMap = [];
@@ -145,7 +145,7 @@ public function downloadPdf($start_month,$finish_month){
     // Exclude Super Admin (role_id = 1) from expanses
     $expanses = DB::select("SELECT expanses.* from expanses 
         INNER JOIN members ON expanses.member_id = members.id 
-        where expanses.status = '1' and members.role_id != 1 and expanses.date BETWEEN '$start_month' and '$finish_month'");
+        where expanses.status = '1' and members.role_id != 1 and DATE(expanses.date) BETWEEN ? and ?", [$start_month, $finish_month]);
         // return $expanses;
 
 
@@ -161,7 +161,7 @@ public function downloadPdf($start_month,$finish_month){
    // Only include food_advance payments for food report, exclude Super Admin (role_id = 1)
    $payments = DB::select("SELECT payments.* from payments 
        INNER JOIN members ON payments.member_id = members.id 
-       where payments.status = '1' and payments.payment_type = 'food_advance' and members.role_id != 1 and payments.date BETWEEN '$start_month' and '$finish_month'");
+       where payments.status = '1' and payments.payment_type = 'food_advance' and members.role_id != 1 and DATE(payments.date) BETWEEN ? and ?", [$start_month, $finish_month]);
         // return $payments;
    $fund =0;
    foreach($payments as $pay){
@@ -171,14 +171,14 @@ public function downloadPdf($start_month,$finish_month){
 $total_fund = $fund - $total_amount;
         // return $total_fund;
 
-// Get all members except Super Admin (role_id = 1)
-$allMembers = DB::select("SELECT m.id as member_id, m.full_name as member_name FROM members as m WHERE m.role_id != 1 ORDER BY m.full_name");
+// Get active members except Super Admin (role_id = 1)
+$allMembers = DB::select("SELECT m.id as member_id, m.full_name as member_name FROM members as m WHERE m.role_id != 1 AND m.status = 1 ORDER BY m.full_name");
 
 // Get payment data for members who have food_advance payments
 $paymentData = DB::select("SELECT SUM(payments.payment_amount) as total_amount, payments.member_id FROM payments
     INNER JOIN members as m ON payments.member_id = m.id
-    where payments.status = '1' and payments.payment_type = 'food_advance' and m.role_id != 1 and payments.date BETWEEN '$start_month' and '$finish_month'
-    GROUP BY payments.member_id");
+    where payments.status = '1' and payments.payment_type = 'food_advance' and m.role_id != 1 and DATE(payments.date) BETWEEN ? and ?
+    GROUP BY payments.member_id", [$start_month, $finish_month]);
 
 // Create a map of member_id => total_amount for quick lookup
 $paymentMap = [];
@@ -218,8 +218,8 @@ return $pdf->download('report.pdf');
     {
         $meals = DB::select("SELECT meals.* FROM meals
             INNER JOIN members ON meals.members_id = members.id
-            WHERE meals.status = '1' AND members.role_id != 1
-            AND meals.date BETWEEN ? AND ?", [$startMonth, $finishMonth]);
+            WHERE meals.status = '1' AND members.role_id != 1 AND members.status = 1
+            AND DATE(meals.date) BETWEEN ? AND ?", [$startMonth, $finishMonth]);
 
         $totalMeal = 0.0;
         $memberMeals = [];
