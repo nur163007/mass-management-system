@@ -21,43 +21,21 @@ class UserReportController extends Controller
     	// dd("ok");
     	// return ($request);
      $id = session()->get('member_id');
-     $start_month = date('Y-m-d',strtotime($request->from_date));
-     $finish_month = date('Y-m-d',strtotime($request->to_date));
+     $start_month = $request->filled('from_date') ? date('Y-m-d', strtotime($request->from_date)) : date('Y-m-01');
+     $finish_month = $request->filled('to_date') ? date('Y-m-d', strtotime($request->to_date)) : date('Y-m-t');
 
-     // Calculate meals: Start date dinner to End date lunch
-     // - Start date: Only dinner
-     // - Dates between: All meals (breakfast, lunch, dinner)
-     // - End date: Only breakfast and lunch (not dinner)
-     $meals = DB::select("SELECT * from meals where status = '1' and members_id = '$id'
-        and (
-            (date = '$start_month' and dinner > 0) OR
-            (date > '$start_month' and date < '$finish_month') OR
-            (date = '$finish_month' and (breakfast > 0 OR lunch > 0))
-        )");
-        // dd($meals);
-     $br = 0;
-     $ln = 0;
-     $dn = 0;
+     // Include all approved meals across the selected date range (1st to last day / custom range)
+     $meals = DB::select(
+        "SELECT meals.* FROM meals WHERE status = '1' AND members_id = ? AND date BETWEEN ? AND ?",
+        [$id, $start_month, $finish_month]
+     );
 
-     foreach($meals as $m){
-        // For start date: count only dinner
-        if ($m->date == $start_month) {
-            $dn += $m->dinner;
-        }
-        // For end date: count only breakfast and lunch
-        elseif ($m->date == $finish_month) {
-            $br += $m->breakfast;
-            $ln += $m->lunch;
-        }
-        // For dates in between: count all meals
-        else {
-            $br += $m->breakfast;
-            $ln += $m->lunch;
-            $dn += $m->dinner;
-        }
-    }
-
-    $total_meal = $br +  $ln + $dn;
+     $total_meal = 0.0;
+     foreach ($meals as $m) {
+        $total_meal += ($m->total_meal_count !== null)
+            ? (float) $m->total_meal_count
+            : ($m->breakfast + $m->lunch + $m->dinner + ($m->lunch_only_curry ?? 0) * 0.75 + ($m->dinner_only_curry ?? 0) * 0.75);
+     }
 
     $expanses =DB::select("SELECT * from expanses where status = '1' and date BETWEEN '$start_month' and '$finish_month';");
         // dd($expanses);

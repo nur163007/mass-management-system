@@ -53,8 +53,24 @@ class ReportController extends Controller
     }
 
     public function view(Request $request){
-        $start_month = date('Y-m-d',strtotime($request->from_date));
-        $finish_month = date('Y-m-d',strtotime($request->to_date));
+        $months = ['January', 'February', 'March', 'April', 'May', 'June',
+            'July', 'August', 'September', 'October', 'November', 'December'];
+        $requestedMonth = $request->input('month');
+        if (in_array($requestedMonth, $months, true)) {
+            $monthNum = array_search($requestedMonth, $months, true) + 1;
+            $defaultFrom = sprintf('%04d-%02d-01', (int) date('Y'), $monthNum);
+            $defaultTo = date('Y-m-t', strtotime($defaultFrom));
+        } else {
+            $defaultFrom = date('Y-m-01');
+            $defaultTo = date('Y-m-t');
+        }
+
+        $start_month = $request->filled('from_date')
+            ? date('Y-m-d', strtotime($request->from_date))
+            : $defaultFrom;
+        $finish_month = $request->filled('to_date')
+            ? date('Y-m-d', strtotime($request->to_date))
+            : $defaultTo;
 
         $mealStats = $this->calculateMealTotals($start_month, $finish_month);
         $total_meal = $mealStats['total_meal'];
@@ -176,7 +192,8 @@ foreach($allMembers as $member){
     $data[] = (object)[
         'member_id' => $member->member_id,
         'member_name' => $member->member_name,
-        'total_amount' => $paymentMap[$member->member_id] ?? 0
+        'total_amount' => $paymentMap[$member->member_id] ?? 0,
+        'total_meal' => $memberMeals[$member->member_id] ?? 0,
     ];
 }
 

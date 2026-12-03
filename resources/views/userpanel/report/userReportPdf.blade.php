@@ -109,22 +109,17 @@
 
       @foreach ($data as $total)
       @php
-
-      $meal =  \DB::select("SELECT * FROM meals WHERE status = '1' and date BETWEEN '$start_month' and '$finish_month' and members_id = '$total->mem_id'");
-      $br = 0;
-      $ln = 0;
-      $dn = 0;
+      $meal = \DB::select("SELECT * FROM meals WHERE status = '1' and date BETWEEN ? and ? and members_id = ?", [$start_month, $finish_month, $total->mem_id]);
+      $all_meal = 0.0;
       foreach($meal as $ml){
-      $br += $ml->breakfast;
-      $ln += $ml->lunch;
-      $dn += $ml->dinner;
-    }
-    $all_meal = $br +  $ln + $dn;
-    // dd($all_meal);
+          $all_meal += ($ml->total_meal_count !== null)
+              ? (float) $ml->total_meal_count
+              : ($ml->breakfast + $ml->lunch + $ml->dinner + ($ml->lunch_only_curry ?? 0) * 0.75 + ($ml->dinner_only_curry ?? 0) * 0.75);
+      }
     @endphp
     <tr class="text-center">
      <td>{{ $loop->iteration }}</td>                
-     <td>{{ $all_meal }}</td>
+     <td>{{ number_format((float) $all_meal, 1) }}</td>
      <td>Tk. {{ number_format(($all_meal * $meal_rate),2)}}</td>
      <td>Tk. {{ $total->total_amount ? $total->total_amount : '0.00' }}</td>
      <td>Tk. {{ number_format(($total->total_amount -($all_meal * $meal_rate)),2) }}</td>

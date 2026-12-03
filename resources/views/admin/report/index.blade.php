@@ -206,11 +206,8 @@
                                 </label>
                                 <select class="form-control select2bs4" name="month" required id="month">
                                     <option value="">-- Select Month --</option>
-                                    @foreach (($meals ?? []) as $meal)
-                                        @php
-                                            $displayMonth = $monthMap[$meal->month] ?? $meal->month;
-                                        @endphp
-                                        <option value="{{ $displayMonth }}" {{ (($selectedMonth ?? '') === $displayMonth || ($month ?? '') === $displayMonth) ? 'selected' : '' }}>{{ $displayMonth }}</option>
+                                    @foreach (($months ?? array_values($monthMap)) as $mName)
+                                        <option value="{{ $mName }}" {{ (($selectedMonth ?? '') === $mName || ($month ?? '') === $mName) ? 'selected' : '' }}>{{ $mName }}</option>
                                     @endforeach
                                 </select>
                             </div>

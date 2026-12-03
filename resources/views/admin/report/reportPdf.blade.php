@@ -150,18 +150,18 @@
 
             @foreach ($data as $total)
             @php
-            $meal =  \DB::select("SELECT * FROM meals WHERE status = '1' and date BETWEEN '$start_month' and '$finish_month' and members_id = '$total->member_id'");
-            $br = 0;
-            $ln = 0;
-            $dn = 0;
-            foreach($meal as $ml){
-            $br += $ml->breakfast;
-            $ln += $ml->lunch;
-            $dn += $ml->dinner;
-        }
-        $all_meal = $br +  $ln + $dn;
-        // dd($all_meal);
-        @endphp
+                if (isset($total->total_meal)) {
+                    $all_meal = (float) $total->total_meal;
+                } else {
+                    $meal = \DB::select("SELECT * FROM meals WHERE status = '1' and date BETWEEN ? and ? and members_id = ?", [$start_month, $finish_month, $total->member_id]);
+                    $all_meal = 0.0;
+                    foreach ($meal as $ml) {
+                        $all_meal += ($ml->total_meal_count !== null)
+                            ? (float) $ml->total_meal_count
+                            : ($ml->breakfast + $ml->lunch + $ml->dinner + ($ml->lunch_only_curry ?? 0) * 0.75 + ($ml->dinner_only_curry ?? 0) * 0.75);
+                    }
+                }
+            @endphp
         <tr class="text-center">
            <td>{{ $loop->iteration }}</td>
            <td>{{ $total->member_name }}</td>
